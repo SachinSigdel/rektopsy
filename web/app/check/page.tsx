@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader, SiteNav } from "../components/brand";
 import ScamChecker from "./scam-checker";
+import ScanShowcase from "./scan-showcase";
 
 const DESCRIPTION =
   "Paste a suspicious DM, tweet or link. Rektopsy points out the red flags, quotes the exact words, and tells you what to do.";
@@ -23,7 +24,11 @@ export default function CheckPage() {
       <SiteHeader>
         <SiteNav active="check" />
       </SiteHeader>
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-14 pb-16 sm:px-12">
+      <main className="relative mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-14 pb-16 sm:px-12">
+        {/* Wide screens: an animated example beside the form, where the page was empty. */}
+        <aside className="absolute top-14 right-12 hidden w-[min(420px,calc(100%-860px))] xl:block">
+          <ScanShowcase />
+        </aside>
         <div className="flex max-w-[720px] flex-col gap-5">
           <div className="flex items-center">
             <span className="eyebrow">Before the loss</span>

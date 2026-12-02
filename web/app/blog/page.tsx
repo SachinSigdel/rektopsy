@@ -4,6 +4,7 @@ import { POSTS, formatDate, readingMinutes } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
 import { SiteFooter, SiteHeader, SiteNav } from "../components/brand";
 import { JsonLd } from "../components/json-ld";
+import { Reveal } from "../components/reveal";
 
 const TITLE = "Solana transaction errors, fees and scams, explained";
 const DESCRIPTION =
@@ -56,13 +57,26 @@ export default function BlogIndex() {
         <ul className="m-0 flex list-none flex-col p-0">
           {posts.map((p) => (
             <li key={p.slug} className="border-t border-line last:border-b">
-              <Link href={`/blog/${p.slug}`} className="group flex flex-col gap-2 py-6 no-underline">
-                <span className="eyebrow">
-                  {p.tag} · {readingMinutes(p)} min read
+              <Reveal>
+              <Link href={`/blog/${p.slug}`} className="group flex flex-col gap-5 py-6 no-underline sm:flex-row sm:items-center sm:gap-8">
+                <span className="flex min-w-0 flex-1 flex-col gap-2">
+                  <span className="eyebrow">
+                    {p.tag} · {readingMinutes(p)} min read
+                  </span>
+                  <span className="font-serif text-[26px] leading-[1.2] text-text group-hover:text-fail-hover">{p.title}</span>
+                  <span className="text-[15px] leading-[1.6] text-muted">{p.description}</span>
                 </span>
-                <span className="font-serif text-[26px] leading-[1.2] text-text group-hover:text-fail-hover">{p.title}</span>
-                <span className="text-[15px] leading-[1.6] text-muted">{p.description}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element -- prebuilt PNG from /api/og/blog */}
+                <img
+                  src={`/api/og/blog/${p.slug}`}
+                  alt=""
+                  width={1200}
+                  height={630}
+                  loading="lazy"
+                  className="block aspect-[1200/630] h-auto w-full shrink-0 rounded-xl border border-line bg-surface transition-[border-color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:border-muted sm:w-[260px]"
+                />
               </Link>
+              </Reveal>
             </li>
           ))}
         </ul>

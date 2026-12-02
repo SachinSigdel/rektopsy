@@ -85,3 +85,71 @@ a:hover {
   line-height: 16px;
   color: var(--muted);
 }
+
+/* ------------------------------------------------------------------ motion
+   One vocabulary for the whole site: things rise into place once, the failed
+   step flashes orange, the fix slides in teal. Everything here is switched off
+   for prefers-reduced-motion, and nothing is hidden when scripts don't run. */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes flash-fail {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  40% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--fail) 35%, transparent); }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes sweep {
+  from { transform: translateX(-30%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  to { transform: translateX(130%); opacity: 0; }
+}
+@keyframes mark-in {
+  from { background-color: transparent; color: inherit; }
+  to { background-color: var(--fail-bg); color: var(--fail-text); }
+}
+@keyframes blink { 50% { opacity: 0.35; } }
+
+/* Scroll reveal: <Reveal> sets data-shown when the element enters the viewport. */
+@media (scripting: enabled) {
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .reveal[data-shown] { opacity: 1; transform: none; }
+  /* Children animate only once their reveal fires. */
+  .reveal:not([data-shown]) .on-reveal, .reveal:not([data-shown]) .on-reveal * { animation-play-state: paused !important; }
+}
+
+/* Hero report: assembles in reading order on load. Children set --i. */
+.assemble > * { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 130ms + 150ms); }
+.step-bar { transform-origin: left; animation: grow-x 0.28s ease-out both; animation-delay: calc(var(--i, 0) * 70ms + 600ms); }
+.step-bar-fail { animation: grow-x 0.28s ease-out both, flash-fail 0.9s ease-in-out 2; animation-delay: calc(var(--i, 0) * 70ms + 600ms), calc(var(--i, 0) * 70ms + 900ms); }
+
+/* Generic helpers for illustrations. */
+.rise-in { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.fade-in { animation: fade 0.6s ease both; animation-delay: var(--d, 0ms); }
+.draw-in { stroke-dasharray: var(--len, 300); stroke-dashoffset: var(--len, 300); animation: draw 1.1s ease-out forwards; animation-delay: var(--d, 0ms); }
+.grow-in { transform-origin: left; transform-box: fill-box; animation: grow-x 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.mark-in { animation: mark-in 0.5s ease both; animation-delay: var(--d, 0ms); }
+.scan-sweep { animation: sweep 1.6s ease-in-out both; animation-delay: var(--d, 0ms); }
+.blink { animation: blink 1.6s ease-in-out infinite; }
+.slide-to { transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .assemble > *, .step-bar, .step-bar-fail, .rise-in, .fade-in, .grow-in, .mark-in, .blink { animation: none !important; }
+  .mark-in { background-color: var(--fail-bg); color: var(--fail-text); }
+  .draw-in { animation: none !important; stroke-dashoffset: 0; }
+  .scan-sweep { display: none; }
+  .slide-to { transition: none !important; }
+}
+/* FixArt: the teal marker slides from 0.5% to 1% (x(1) - x(0.5) = 43.33 user units). */
+.fix-marker { transform: translateX(43.33px); }
+@media (scripting: enabled) {
+  .reveal:not([data-shown]) .fix-marker { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fix-marker { transform: translateX(43.33px) !important; }
+}

@@ -21,6 +21,8 @@ export type Post = {
   updated?: string;
   tag: "Errors" | "Fees" | "Scams" | "Guides";
   cta: "autopsy" | "check";
+  // Cover motif: a real value from the post, set large on its cover image.
+  art: { big: string; caption: string; tone: "fail" | "fix" | "text" };
   body: Block[];
   faq: { q: string; a: string }[];
   sources: { label: string; href: string }[];
@@ -38,6 +40,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Guides",
     cta: "autopsy",
+    art: { big: "failed:", caption: "the first failed line in the logs is the cause", tone: "fail" },
     body: [
       { p: "A failed Solana transaction looks the same in every wallet: a red \"Failed\" and very little else. The real reason is always written down, though. Every transaction that reaches the chain keeps its **program logs**, and the line that explains the failure is in there. This guide covers the causes we see most often and how to recognise each one." },
       { h2: "First: did it land at all?" },
@@ -85,6 +88,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Errors",
     cta: "autopsy",
+    art: { big: "0x1771", caption: "SlippageToleranceExceeded · Jupiter error 6001", tone: "fail" },
     body: [
       { p: "When you swap on Solana, your wallet doesn't just say \"swap 1 SOL\". It says \"swap 1 SOL, and give me **at least** this many tokens\". That floor comes from the quote you saw, minus your slippage setting. If the price moves before the swap runs and the pool would give you less than the floor, the program refuses and the whole transaction is rolled back." },
       { h2: "How it shows up" },
@@ -126,6 +130,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Fees",
     cta: "autopsy",
+    art: { big: "0.000005 SOL", caption: "base fee per signature, charged even when it fails", tone: "text" },
     body: [
       { p: "It feels unfair: the swap didn't happen, but SOL left your wallet anyway. Here is what happened. Solana takes the fee from the fee payer **before** it runs the instructions. If an instruction fails, every other change is rolled back, but the fee stays paid, because validators still did the work of processing it." },
       { h2: "How much is it?" },
@@ -164,6 +169,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Errors",
     cta: "autopsy",
+    art: { big: "150 blocks", caption: "how long a recent blockhash stays valid", tone: "text" },
     body: [
       { p: "Every Solana transaction includes a **recent blockhash**: a reference to a recent block that proves the transaction is fresh. Validators only accept it for 150 blocks. After that the network drops it, and it never appears on chain." },
       { h2: "What you will see" },
@@ -204,6 +210,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Errors",
     cta: "autopsy",
+    art: { big: "1,400,000 CU", caption: "the most compute one transaction can request", tone: "fix" },
     body: [
       { p: "Solana meters work in **compute units** (CU). Every transaction has a compute unit limit, and if the programs it calls use more than that, the runtime stops them part way. The whole transaction is rolled back; only the fee is charged." },
       { h2: "What it looks like" },
@@ -241,6 +248,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Errors",
     cta: "autopsy",
+    art: { big: "0.00203928 SOL", caption: "the rent deposit a token account needs", tone: "text" },
     body: [
       { p: "\"Insufficient funds\" on Solana doesn't always mean you're trying to send more than you have. Often the problem is what would be **left over**." },
       { h2: "Three different errors with similar names" },
@@ -280,6 +288,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Errors",
     cta: "autopsy",
+    art: { big: "0x1771 → 6001", caption: "hex to decimal, then the program’s own error list", tone: "fail" },
     body: [
       { p: "`custom program error: 0x1771` is about as unhelpful as an error gets. It has three parts you need to work out: which program, which number, and what that number means **to that program**." },
       { h2: "Step 1: find the program" },
@@ -316,6 +325,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Guides",
     cta: "check",
+    art: { big: "simulate", caption: "a failed dry run costs no fee", tone: "fix" },
     body: [
       { p: "Before sending, wallets like Phantom run your transaction against the current state of the chain without broadcasting it. That dry run is called a **simulation**. If it fails, the wallet warns you or blocks the send." },
       { h2: "Why that's good news" },
@@ -352,6 +362,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Scams",
     cta: "check",
+    art: { big: "“Claim now”", caption: "the token is the bait, the site is the trap", tone: "fail" },
     body: [
       { p: "Sending a token to any Solana address is cheap, so scammers airdrop tokens and NFTs to huge numbers of wallets. The token itself usually can't hurt you. What it **asks you to do** can." },
       { h2: "How the trap works" },
@@ -391,6 +402,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Scams",
     cta: "check",
+    art: { big: "“validate your wallet”", caption: "real support never DMs first", tone: "fail" },
     body: [
       { p: "You ask a question in a project's Discord or reply to a post on X. Minutes later, someone from \"support\" messages you. They're friendly, they know the problem, and they have a link that will fix it. This is one of the most common scams in crypto." },
       { h2: "The two rules that catch almost all of them" },
@@ -431,6 +443,7 @@ export const POSTS: Post[] = [
     published: D,
     tag: "Guides",
     cta: "autopsy",
+    art: { big: "88% vs 100%", caption: "right cause: raw logs to a chatbot vs Rektopsy, 25 real txs", tone: "fix" },
     body: [
       { p: "More people now paste errors into a chatbot before they search. For a failed transaction that's a reasonable instinct: the logs are dense, and a language model is good at turning dense text into plain words. We tested how well it works." },
       { h2: "The test" },

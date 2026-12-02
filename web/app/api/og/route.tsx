@@ -1,39 +1,13 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import type { ReactNode } from "react";
 import { API_URL, SIGNATURE_RE, type Autopsy } from "@/lib/api";
 import { cardFacts } from "@/lib/share";
 import { SITE_HOST } from "@/lib/site";
+import { Brand, C, ogFonts } from "@/lib/og";
 
 // Share card for a report: GET /api/og?sig=<signature> -> 1200x630 PNG.
 // Without a signature (or if the API is slow) it draws the generic Rektopsy card.
 
-const font = (file: string) => readFile(join(process.cwd(), "assets/fonts", file));
-const fontsReady = Promise.all([
-  font("instrument-serif-latin-400-normal.woff"),
-  font("ibm-plex-sans-latin-400-normal.woff"),
-  font("ibm-plex-sans-latin-500-normal.woff"),
-  font("ibm-plex-mono-latin-400-normal.woff"),
-]);
 
-const C = {
-  bg: "#0B0C0E",
-  text: "#EDEAE3",
-  text2: "#C9C5BB",
-  muted: "#9A968C",
-  faint: "#6F6C65",
-  line: "#262A2F",
-  fail: "#E8703A",
-  failText: "#F0906B",
-  failBg: "#2A1410",
-  failBorder: "#5A2A1C",
-  fix: "#4FB3A0",
-  fixText: "#7FC9BA",
-  fixBody: "#D6DEDB",
-  fixBg: "#10181A",
-  fixBorder: "#234641",
-};
 
 async function loadAutopsy(sig: string): Promise<Autopsy | null> {
   try {
@@ -52,26 +26,7 @@ async function loadAutopsy(sig: string): Promise<Autopsy | null> {
   }
 }
 
-function Pulse() {
-  return (
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke={C.fail} strokeWidth="1.6"
-      strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 12h4l2 5 4-12 2 7h6" />
-    </svg>
-  );
-}
 
-function Brand({ right }: { right?: ReactNode }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <Pulse />
-        <span style={{ fontFamily: "Serif", fontSize: 38 }}>Rektopsy</span>
-      </div>
-      {right}
-    </div>
-  );
-}
 
 function ReportCard({ r }: { r: Autopsy }) {
   const f = cardFacts(r);
@@ -148,17 +103,11 @@ function GenericCard() {
 export async function GET(request: Request) {
   const sig = (new URL(request.url).searchParams.get("sig") ?? "").trim();
   const r = SIGNATURE_RE.test(sig) ? await loadAutopsy(sig) : null;
-  const [serif, sans, sansMedium, mono] = await fontsReady;
 
   return new ImageResponse(r ? <ReportCard r={r} /> : <GenericCard />, {
     width: 1200,
     height: 630,
-    fonts: [
-      { name: "Serif", data: serif, weight: 400, style: "normal" },
-      { name: "Plex", data: sans, weight: 400, style: "normal" },
-      { name: "Plex", data: sansMedium, weight: 500, style: "normal" },
-      { name: "Mono", data: mono, weight: 400, style: "normal" },
-    ],
+    fonts: await ogFonts(),
     headers: {
       // A real card is stable for a landed transaction; a fallback should be retried soon.
       "Cache-Control": r

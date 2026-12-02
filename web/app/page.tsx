@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "./components/json-ld";
+import { ChainArt, FixArt, ReceiptArt } from "./components/feature-art";
+import { Reveal } from "./components/reveal";
 import { SiteHeader, SiteNav, SiteFooter } from "./components/brand";
 import EmbedDemo from "./components/embed-demo";
 import HeroPulse from "./components/hero-pulse";
@@ -18,17 +20,17 @@ const EXAMPLE_STEPS = [..."oooooooofn"]; // ok x8, failed, not run
 
 const FEATURES = [
   {
-    icon: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+    Art: ChainArt,
     title: "Read from the chain, not guessed",
     body: "We fetch the transaction and its program logs from Solana, so every fact comes from the chain itself.",
   },
   {
-    icon: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z",
+    Art: FixArt,
     title: "A fix, not an error code",
     body: "Every verdict ends with what to change, and the exact value to change it to when the chain shows it.",
   },
   {
-    icon: "M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4",
+    Art: ReceiptArt,
     title: "Receipts attached",
     body: "Each claim links to the instruction and log line it came from. The AI writes sentences; it never supplies a number.",
   },
@@ -47,7 +49,7 @@ function Check({ className = "" }: { className?: string }) {
 function ReportPreview() {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col rounded-2xl border border-line bg-surface">
+      <div className="flex flex-col rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-40px_rgba(232,112,58,0.25)]">
         <div className="flex items-center justify-between gap-4 border-b border-line-2 px-6 py-4 font-mono text-xs">
           <span className="whitespace-nowrap text-muted">Case 36V9G2…rgcg</span>
           <span className="text-faint tabular-nums">
@@ -55,8 +57,8 @@ function ReportPreview() {
           </span>
         </div>
 
-        <div className="flex flex-col gap-6 p-6">
-          <div className="flex flex-col gap-2">
+        <div className="assemble flex flex-col gap-6 p-6">
+          <div className="flex flex-col gap-2" style={{ "--i": 0 } as React.CSSProperties}>
             <span className="eyebrow">Cause of death</span>
             <p className="m-0 font-serif text-[28px] leading-[1.15]">The price moved further than you allowed</p>
             <p className="m-0 text-sm leading-5 text-muted">
@@ -64,13 +66,14 @@ function ReportPreview() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2" style={{ "--i": 1 } as React.CSSProperties}>
             <div className="flex gap-1" aria-hidden="true">
               {EXAMPLE_STEPS.map((s, i) => (
                 <span
                   key={i}
+                  style={{ "--i": i } as React.CSSProperties}
                   className={`h-1.5 flex-1 rounded-sm ${
-                    s === "o" ? "bg-line" : s === "f" ? "bg-fail" : "border border-dashed border-line"
+                    s === "o" ? "step-bar bg-line" : s === "f" ? "step-bar-fail bg-fail" : "border border-dashed border-line"
                   }`}
                 />
               ))}
@@ -80,7 +83,7 @@ function ReportPreview() {
             </span>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-xl border border-fix-border bg-fix-bg p-4">
+          <div className="flex flex-col gap-2 rounded-xl border border-fix-border bg-fix-bg p-4" style={{ "--i": 7 } as React.CSSProperties}>
             <span className="eyebrow !text-fix-text">The fix</span>
             <p className="m-0 text-sm leading-5 text-fix-body">
               Get a fresh quote. If it keeps failing, raise slippage from 0.5% to 1%
@@ -88,7 +91,7 @@ function ReportPreview() {
             <span className="font-mono text-xs text-fix-muted tabular-nums">50 → 100 bps · suggested, not simulated</span>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-text-2">
+          <div className="flex items-center gap-2 text-sm text-text-2" style={{ "--i": 9 } as React.CSSProperties}>
             <Check />
             Funds safe. Only the 0.000019 SOL network fee was charged
           </div>
@@ -181,19 +184,19 @@ export default function Home() {
         </section>
 
         <section className="grid grid-cols-1 gap-8 px-4 pt-20 pb-12 sm:grid-cols-3 sm:px-12">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="flex flex-col gap-2 border-t border-line pt-6">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
-                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mb-2 text-muted">
-                <path d={f.icon} />
-              </svg>
-              <span className="text-[15px] font-medium">{f.title}</span>
+          {FEATURES.map((f, i) => (
+            <Reveal key={f.title} delay={i * 120} className="flex flex-col gap-2 border-t border-line pt-6">
+              <div className="rounded-xl border border-line-2 bg-surface/60 px-4 pt-4 pb-1">
+                <f.Art />
+              </div>
+              <span className="mt-2 text-[15px] font-medium">{f.title}</span>
               <span className="text-sm leading-[1.6] text-muted">{f.body}</span>
-            </div>
+            </Reveal>
           ))}
         </section>
 
         <section id="scam-check" className="scroll-mt-24 px-4 pt-4 sm:px-12">
+          <Reveal>
           <div className="grid grid-cols-1 gap-8 rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
             <div className="flex flex-col gap-3">
               <span className="eyebrow">Scam check</span>
@@ -225,19 +228,21 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* A static copy of the live result for the "fake airdrop" example on /check. */}
-            <div aria-hidden="true" className="flex flex-col gap-4 rounded-xl border border-line-2 bg-bg p-5">
+            {/* A copy of the live result for the "fake airdrop" example on /check, replayed as a scan. */}
+            <Reveal>
+            <div aria-hidden="true" className="on-reveal flex flex-col gap-4 rounded-xl border border-line-2 bg-bg p-5">
               <div className="flex items-center justify-between">
                 <span className="font-serif text-[22px]">This looks like a scam.</span>
-                <span className="inline-flex h-6 items-center gap-2 rounded-lg border border-fail-border bg-fail-bg px-2.5 text-xs text-fail-text">
+                <span className="rise-in inline-flex h-6 items-center gap-2 rounded-lg border border-fail-border bg-fail-bg px-2.5 text-xs text-fail-text" style={{ "--d": "1700ms" } as React.CSSProperties}>
                   <span className="size-1.5 rounded-full bg-fail" />
                   Likely scam
                 </span>
               </div>
-              <p className="m-0 rounded-lg border border-line-2 bg-surface px-4 py-3 text-sm leading-[1.65] text-text-2">
-                Congrats! <mark className="rounded-[3px] bg-fail-bg px-0.5 text-fail-text">You&apos;re eligible</mark> for
+              <p className="relative m-0 overflow-hidden rounded-lg border border-line-2 bg-surface px-4 py-3 text-sm leading-[1.65] text-text-2">
+                <span className="scan-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--fail)_14%,transparent),transparent)]" style={{ "--d": "200ms" } as React.CSSProperties} />
+                Congrats! <mark className="mark-in rounded-[3px] bg-transparent px-0.5 text-inherit" style={{ "--d": "700ms" } as React.CSSProperties}>You&apos;re eligible</mark> for
                 the JUP airdrop.{" "}
-                <mark className="rounded-[3px] bg-fail-bg px-0.5 text-fail-text">
+                <mark className="mark-in rounded-[3px] bg-transparent px-0.5 text-inherit" style={{ "--d": "1100ms" } as React.CSSProperties}>
                   Connect your wallet at https://jup1ter.ag/claim before it expires
                 </mark>{" "}
                 in 1 hour.
@@ -245,8 +250,8 @@ export default function Home() {
               {[
                 ["Link imitates a real site", "In jup1ter.ag, “jup1ter” is spelled to look like “jupiter”. The real site is jup.ag."],
                 ["Connect or sign to claim something", "Fake airdrop and migration sites ask you to connect and sign. The signature hands over your tokens."],
-              ].map(([title, why]) => (
-                <div key={title} className="flex gap-2.5">
+              ].map(([title, why], i) => (
+                <div key={title} className="rise-in flex gap-2.5" style={{ "--d": `${1900 + i * 220}ms` } as React.CSSProperties}>
                   <span className="mt-1.5 size-2 shrink-0 rounded-full bg-fail" />
                   <div className="flex flex-col gap-0.5">
                     <span className="text-sm font-medium">{title}</span>
@@ -254,16 +259,19 @@ export default function Home() {
                   </div>
                 </div>
               ))}
-              <div className="rounded-lg border border-fix-border bg-fix-bg px-4 py-3 text-[13px] leading-5 text-fix-body">
+              <div className="rise-in rounded-lg border border-fix-border bg-fix-bg px-4 py-3 text-[13px] leading-5 text-fix-body" style={{ "--d": "2500ms" } as React.CSSProperties}>
                 <span className="font-mono text-xs text-fix-text">What to do · </span>
                 Don&apos;t open the link. Type the real address yourself: jup.ag.
               </div>
             </div>
+            </Reveal>
           </div>
+          </Reveal>
         </section>
 
         <section className="grid grid-cols-1 gap-4 px-4 pt-4 pb-14 sm:px-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <div id="embed" className="flex scroll-mt-24 flex-col gap-3 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+          <Reveal className="flex">
+          <div id="embed" className="flex flex-1 scroll-mt-24 flex-col gap-3 rounded-2xl border border-line bg-surface p-6 sm:p-8">
             <span className="eyebrow">Embed</span>
             <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-normal">
               Put the autopsy where the failure happens
@@ -283,8 +291,9 @@ export default function Home() {
               </Link>
             </div>
           </div>
+          </Reveal>
 
-          <div className="flex flex-col gap-4">
+          <Reveal delay={120} className="flex flex-col gap-4">
             <div id="pricing" className="flex scroll-mt-24 flex-col gap-3 rounded-2xl border border-line bg-surface p-6 sm:p-8">
               <span className="eyebrow">Pricing</span>
               <h2 className="m-0 font-serif text-[56px] leading-none font-normal">Free</h2>
@@ -323,7 +332,7 @@ export default function Home() {
               />
               <span className="text-sm text-fail group-hover:text-fail-hover">See the full report &rarr;</span>
             </Link>
-          </div>
+          </Reveal>
         </section>
       </main>
       <SiteFooter />

@@ -29,9 +29,10 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
       type: "article",
       publishedTime: post.published,
       modifiedTime: post.updated ?? post.published,
-      images: [{ url: "/api/og", width: 1200, height: 630, alt: "Rektopsy" }],
+      images: [{ url: `/api/og/blog/${post.slug}`, width: 1200, height: 630, alt: post.title }],
     },
-    twitter: { card: "summary_large_image", title: post.title, description: post.description },
+    twitter: { card: "summary_large_image", title: post.title, description: post.description,
+      images: [`/api/og/blog/${post.slug}`] },
   };
 }
 
@@ -76,7 +77,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
               url,
               mainEntityOfPage: url,
               keywords: post.keywords.join(", "),
-              image: `${SITE_URL}/api/og`,
+              image: `${SITE_URL}/api/og/blog/${post.slug}`,
               author: { "@type": "Organization", name: "Rektopsy", url: SITE_URL },
               publisher: { "@type": "Organization", name: "Rektopsy", url: SITE_URL },
               citation: post.sources.map((s) => s.href),
@@ -120,6 +121,15 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
               <time dateTime={post.published}>{formatDate(post.published)}</time> · {readingMinutes(post)} min read
             </p>
           </header>
+
+          {/* eslint-disable-next-line @next/next/no-img-element -- prebuilt PNG from /api/og/blog */}
+          <img
+            src={`/api/og/blog/${post.slug}`}
+            alt={`${post.art.big}: ${post.art.caption}`}
+            width={1200}
+            height={630}
+            className="rise-in block aspect-[1200/630] h-auto w-full rounded-2xl border border-line bg-surface"
+          />
 
           <Prose blocks={post.body} />
 
