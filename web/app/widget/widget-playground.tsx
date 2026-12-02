@@ -219,9 +219,9 @@ export default function WidgetPlayground({ apiUrl, siteUrl }: { apiUrl: string; 
       <div className="flex min-w-0 flex-1 flex-col gap-5">
         <section className="flex flex-col overflow-hidden rounded-[18px] border border-line bg-surface">
           <div className="flex items-center gap-2 border-b border-line-2 px-4 py-2.5">
-            <span className="size-2.5 rounded-full bg-[#2b2f35]" />
-            <span className="size-2.5 rounded-full bg-[#2b2f35]" />
-            <span className="size-2.5 rounded-full bg-[#2b2f35]" />
+            <span className="size-2.5 rounded-full bg-line" />
+            <span className="size-2.5 rounded-full bg-line" />
+            <span className="size-2.5 rounded-full bg-line" />
             <span className="ml-2 font-mono text-[11px] text-faint">your-app.example · live preview</span>
           </div>
           <div className="flex min-h-[360px] items-start justify-center bg-bg p-5 sm:p-8">

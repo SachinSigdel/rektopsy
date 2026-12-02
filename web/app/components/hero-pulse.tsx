@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { THEME_EVENT } from "./theme-toggle";
 
 // Live hero background: a heart-monitor trace sweeping over a faint grid.
 // Every few beats it flatlines ("your transaction died"), then recovers.
@@ -12,7 +13,12 @@ const BEAT = 230; // px per heartbeat
 const SPEED = 120; // sweep speed, px per second
 const GAP = 46; // erased gap ahead of the sweep, like a real monitor
 const FLATLINE_EVERY = 6; // every 6th beat is a flatline
-const FAIL = [232, 112, 58]; // --fail
+// Trace and grid colours per theme (--fail; the grid is the text colour, faint).
+const COLORS = {
+  dark: { fail: [232, 112, 58], grid: "rgba(237, 234, 227, 0.045)" },
+  light: { fail: [196, 80, 26], grid: "rgba(23, 24, 27, 0.06)" },
+};
+const themeColors = () => COLORS[document.documentElement.dataset.theme === "light" ? "light" : "dark"];
 
 // One heartbeat, phase 0..1 -> height -1..1 (P wave, QRS spike, T wave).
 function beat(t: number): number {
@@ -66,10 +72,11 @@ export default function HeroPulse({ className = "" }: { className?: string }) {
     };
 
     const draw = () => {
+      const { fail: FAIL, grid } = themeColors();
       ctx.clearRect(0, 0, w, h);
       // grid
       ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(237, 234, 227, 0.045)";
+      ctx.strokeStyle = grid;
       ctx.beginPath();
       for (let x = (w % GRID) / 2; x < w; x += GRID) {
         ctx.moveTo(Math.round(x) + 0.5, 0);
@@ -144,6 +151,7 @@ export default function HeroPulse({ className = "" }: { className?: string }) {
     };
 
     resize();
+    window.addEventListener(THEME_EVENT, draw); // repaint at once, even when paused or static
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     const io = new IntersectionObserver(([entry]) => {
@@ -156,6 +164,7 @@ export default function HeroPulse({ className = "" }: { className?: string }) {
     if (!reduce) io.observe(el);
 
     return () => {
+      window.removeEventListener(THEME_EVENT, draw);
       ro.disconnect();
       io.disconnect();
       if (frame) cancelAnimationFrame(frame);

@@ -73,7 +73,7 @@ export default function ScanShowcase() {
   return (
     <figure className="m-0 flex flex-col gap-3" aria-label="Examples of messages the scam check flags">
       {/* key remounts the card so its CSS animations replay for each example */}
-      <div key={i} className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-[0_30px_80px_-40px_rgba(232,112,58,0.22)]">
+      <div key={i} className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-[0_30px_80px_-40px_var(--card-glow)]">
         <div className="fade-in flex items-center gap-3">
           <span className="flex size-9 items-center justify-center rounded-full border border-line bg-surface-2 font-serif text-lg text-text-2">
             {ex.from[0]}

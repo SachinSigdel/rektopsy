@@ -5,7 +5,7 @@ import { useState } from "react";
 export default function CodeBlock({ code, lang, title }: { code: string; lang: string; title?: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="my-5 overflow-hidden rounded-xl border border-line-2 bg-[#0f1114]">
+    <div className="theme-dark my-5 overflow-hidden rounded-xl border border-line-2 bg-[#0f1114]">
       <div className="flex items-center justify-between border-b border-line-2 px-4 py-2">
         <span className="font-mono text-xs text-faint">{title ?? lang}</span>
         <button

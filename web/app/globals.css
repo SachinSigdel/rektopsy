@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
-/* Palette from designs/*.html. Always dark. Orange = the failure, teal = the fix. */
-:root {
+/* Palette from designs/*.html. Orange = the failure, teal = the fix.
+   Dark is the default; the light theme sets data-theme="light" on <html>.
+   `.theme-dark` pins a block (code panels, the embed demo) to the dark palette. */
+:root,
+.theme-dark {
   --bg: #0b0c0e;
   --surface: #141619;
   --surface-2: #1b1e22;
@@ -28,6 +31,40 @@
   --fix-ink: #062421;
   --fix-bg: #10181a;
   --fix-border: #234641;
+  --header-shadow: rgba(0, 0, 0, 0.8);
+  --card-glow: rgba(232, 112, 58, 0.25);
+}
+
+:root[data-theme="light"] {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #f0ede6;
+  --line: #dcd7cd;
+  --line-2: #e7e3da;
+  --text: #17181b;
+  --text-2: #3b3d41;
+  --muted: #66625a;
+  --faint: #8a867d;
+  --log: #6f6b63;
+  --fail: #c4501a;
+  --fail-hover: #a8420f;
+  --fail-text: #ad4516;
+  --fail-ink: #fff8f3;
+  --fail-bg: #fbeae0;
+  --fail-border: #efc2aa;
+  --fail-step-bg: #fdf2eb;
+  --fail-step-border: #eec6b1;
+  --fail-detail: #85574a;
+  --fix: #1d8370;
+  --fix-text: #166b5b;
+  --fix-body: #1f3934;
+  --fix-muted: #56766f;
+  --fix-ink: #f2fbf9;
+  --fix-bg: #e7f3f0;
+  --fix-border: #b4d9cf;
+  --header-shadow: rgba(40, 30, 20, 0.12);
+  --card-glow: rgba(196, 80, 26, 0.14);
+  color-scheme: light;
 }
 
 @theme inline {
@@ -64,6 +101,10 @@
 
 html {
   color-scheme: dark;
+}
+.theme-dark {
+  color-scheme: dark;
+  color: var(--text);
 }
 
 body {
@@ -153,3 +194,8 @@ a:hover {
 @media (prefers-reduced-motion: reduce) {
   .fix-marker { transform: translateX(43.33px) !important; }
 }
+
+/* Theme toggle: in dark mode offer the sun, in light mode the moon. */
+.theme-icon-moon { display: none; }
+:root[data-theme="light"] .theme-icon-sun { display: none; }
+:root[data-theme="light"] .theme-icon-moon { display: block; }

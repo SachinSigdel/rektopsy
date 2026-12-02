@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
+import { THEME_SCRIPT } from "./components/theme-toggle";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -48,8 +49,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme="dark"
+      suppressHydrationWarning // THEME_SCRIPT may switch data-theme before React loads
       className={`${plexSans.variable} ${plexMono.variable} ${serif.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );

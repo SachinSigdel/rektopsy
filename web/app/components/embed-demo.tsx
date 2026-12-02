@@ -119,7 +119,7 @@ export default function EmbedDemo({ apiUrl, className = "" }: { apiUrl: string; 
   }
 
   return (
-    <div className={`mt-2 flex flex-col overflow-hidden rounded-[13px] border border-line-2 bg-[#0f1114] ${className}`}>
+    <div className={`theme-dark mt-2 flex flex-col overflow-hidden rounded-[13px] border border-line-2 bg-[#0f1114] ${className}`}>
       {/* window chrome + tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-line-2 px-3 py-2">
         <span className="mr-1 flex gap-1.5" aria-hidden="true">

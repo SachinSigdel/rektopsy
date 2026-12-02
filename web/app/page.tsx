@@ -49,7 +49,7 @@ function Check({ className = "" }: { className?: string }) {
 function ReportPreview() {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-40px_rgba(232,112,58,0.25)]">
+      <div className="flex flex-col rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-40px_var(--card-glow)]">
         <div className="flex items-center justify-between gap-4 border-b border-line-2 px-6 py-4 font-mono text-xs">
           <span className="whitespace-nowrap text-muted">Case 36V9G2…rgcg</span>
           <span className="text-faint tabular-nums">
