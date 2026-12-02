@@ -1,6 +1,9 @@
 import { API_URL } from "@/lib/api";
 import { EVAL } from "@/lib/eval-stats";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE_URL } from "@/lib/site";
+import { JsonLd } from "./components/json-ld";
 import { SiteHeader, SiteNav, SiteFooter } from "./components/brand";
 import EmbedDemo from "./components/embed-demo";
 import HeroPulse from "./components/hero-pulse";
@@ -105,9 +108,36 @@ function ReportPreview() {
   );
 }
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
     <div className="relative isolate flex flex-1 flex-col">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebApplication",
+              name: "Rektopsy",
+              url: SITE_URL,
+              applicationCategory: "FinanceApplication",
+              operatingSystem: "Web",
+              description:
+                "Explains why a Solana transaction failed: the cause in plain English, the exact fix, and whether funds are safe. Includes a scam check for messages and links.",
+              offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+              isAccessibleForFree: true,
+            },
+            {
+              "@type": "Organization",
+              name: "Rektopsy",
+              url: SITE_URL,
+              sameAs: ["https://github.com/SachinSigdel/rektopsy"],
+            },
+            { "@type": "WebSite", name: "Rektopsy", url: SITE_URL },
+          ],
+        }}
+      />
       {/* Live background behind the header and hero; fades out before the feature cards. */}
       <div
         aria-hidden="true"

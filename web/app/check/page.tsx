@@ -6,8 +6,9 @@ const DESCRIPTION =
   "Paste a suspicious DM, tweet or link. Rektopsy points out the red flags, quotes the exact words, and tells you what to do.";
 
 export const metadata: Metadata = {
-  title: "Scam check · Rektopsy",
+  title: "Solana scam check: paste a DM, link or token name · Rektopsy",
   description: DESCRIPTION,
+  alternates: { canonical: "/check" },
   openGraph: {
     title: "Scam check · Rektopsy",
     description: DESCRIPTION,

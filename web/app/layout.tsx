@@ -22,14 +22,22 @@ const serif = Instrument_Serif({
   subsets: ["latin"],
 });
 
-const DESCRIPTION = "Paste a failed Solana transaction. Get the cause, the fix, and whether your funds are safe.";
+const DESCRIPTION =
+  "Why did your Solana transaction fail? Paste the signature: get the cause in plain English, the exact fix, and whether your funds are safe. Free, read-only.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Rektopsy",
+  title: "Rektopsy: why did my Solana transaction fail?",
   description: DESCRIPTION,
+  applicationName: "Rektopsy",
+  keywords: ["solana transaction failed", "why did my solana transaction fail", "solana error decoder",
+    "slippage tolerance exceeded", "solana scam checker", "failed transaction explorer"],
+  robots: { index: true, follow: true },
   openGraph: {
-    title: "Rektopsy",
+    siteName: "Rektopsy",
+    type: "website",
+    locale: "en_GB",
+    title: "Rektopsy: why did my Solana transaction fail?",
     description: DESCRIPTION,
     images: [{ url: "/api/og", width: 1200, height: 630, alt: "Rektopsy: your transaction died, here is the autopsy." }],
   },

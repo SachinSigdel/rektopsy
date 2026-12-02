@@ -6,12 +6,15 @@ export { Pulse } from "./pulse";
 export { SiteHeader } from "./site-header";
 
 // Header links shared by the landing page and the docs.
-export function SiteNav({ active }: { active?: "docs" | "check" | "widget" }) {
+export function SiteNav({ active }: { active?: "docs" | "check" | "widget" | "blog" }) {
   const link = "text-sm no-underline hover:!text-text";
   return (
     <>
       <Link href="/check" className={`${link} ${active === "check" ? "!text-text" : "!text-muted"}`}>
         Scam check
+      </Link>
+      <Link href="/blog" className={`${link} ${active === "blog" ? "!text-text" : "!text-muted"}`}>
+        Blog
       </Link>
       <Link href="/docs" className={`${link} ${active === "docs" ? "!text-text" : "!text-muted"}`}>
         Docs
@@ -63,6 +66,9 @@ export function SiteFooter() {
         </Link>
         <Link href="/widget" className={link}>
           Widget
+        </Link>
+        <Link href="/blog" className={link}>
+          Blog
         </Link>
         <Link href="/docs" className={link}>
           Docs

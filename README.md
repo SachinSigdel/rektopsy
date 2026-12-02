@@ -226,7 +226,9 @@ cd web && cp .env.example .env.local && pnpm install && pnpm dev   # http://loca
 
 The UI pages: `/` (paste a signature), `/report?sig=<signature>` (a shareable
 autopsy with its own share image), `/check` (scam check), `/widget` (live widget
-playground) and `/docs` (API and widget reference).
+playground), `/docs` (API and widget reference) and `/blog` (guides to common
+Solana errors, fees and scams, each with its sources). `/sitemap.xml` and
+`/robots.txt` are generated; report pages are `noindex`.
 
 **Embeddable widget.** The API serves it, so any site can add:
 

@@ -6,7 +6,8 @@ import { SiteHeader, SiteNav, SiteFooter } from "../components/brand";
 import DocsNav, { type NavGroup } from "./docs-nav";
 
 export const metadata = {
-  title: "Docs · Rektopsy",
+  title: "Docs: Solana failed-transaction API and widget · Rektopsy",
+  alternates: { canonical: "/docs" },
   description:
     "Rektopsy API and widget reference: explain why a Solana transaction failed, and check a message for scams.",
 };

@@ -9,7 +9,8 @@ const DESCRIPTION =
   "Add Rektopsy to your app with one script tag. Try the real widget live, then copy the code.";
 
 export const metadata: Metadata = {
-  title: "Widget · Rektopsy",
+  title: "Embeddable failed-transaction widget for Solana apps · Rektopsy",
+  alternates: { canonical: "/widget" },
   description: DESCRIPTION,
   openGraph: {
     title: "Widget · Rektopsy",
