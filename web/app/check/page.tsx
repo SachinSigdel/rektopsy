@@ -24,14 +24,13 @@ export default function CheckPage() {
       </SiteHeader>
       <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-14 pb-16 sm:px-12">
         <div className="flex max-w-[720px] flex-col gap-5">
-          <div className="flex items-center gap-2.5">
-            <span className="size-[7px] rounded-full bg-fail" />
-            <span className="font-mono text-xs tracking-[1.4px] text-muted uppercase">Before the loss</span>
+          <div className="flex items-center">
+            <span className="eyebrow">Before the loss</span>
           </div>
           <h1 className="m-0 font-serif text-[40px] leading-[1.06] font-normal tracking-[-0.5px] sm:text-[56px]">
             Got a strange message?
             <br />
-            <span className="text-fail italic">Check it before you click.</span>
+            <span className="text-muted">Check it before you click</span>
           </h1>
           <p className="m-0 text-[17px] leading-[1.6] text-muted">
             Paste a DM, tweet, Telegram message or link. We look for the patterns behind crypto scams, check every

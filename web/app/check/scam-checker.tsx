@@ -58,7 +58,7 @@ export default function ScamChecker() {
   return (
     <div className="flex flex-col gap-6">
       <form onSubmit={onSubmit} className="flex max-w-[720px] flex-col gap-3">
-        <label htmlFor="msg" className="font-mono text-xs tracking-[1px] text-muted uppercase">
+        <label htmlFor="msg" className="eyebrow">
           Message or link
         </label>
         <textarea

@@ -41,7 +41,7 @@ export function SoonButton({ children, className = "" }: { children: ReactNode; 
       className={`relative cursor-not-allowed opacity-55 ${className}`}
     >
       {children}
-      <span className="absolute -top-2 -right-2 rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[9.5px] tracking-wide text-muted uppercase">
+      <span className="absolute -top-2 -right-2 rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] leading-4 text-muted">
         Soon
       </span>
     </button>

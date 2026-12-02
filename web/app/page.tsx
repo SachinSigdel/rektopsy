@@ -9,7 +9,9 @@ import SignatureForm from "./signature-form";
 // Reference transaction (real user, Jupiter slippage at 0.5%): used for the share-card example.
 const EXAMPLE_SIG = "36V9G2WgBdWsZNdgsb1V2U4jJ9xGfNC5ehv9YeKrGnvhXjKNTgcBoJian5VtRNFBHYegjhbRWtQ1eBwmqXJEgrcg";
 
-const BAR_COLORS = ["#E8703A", "#C9603A", "#8C5240"];
+// Static preview of the real report for EXAMPLE_SIG (from `python -m rektopsy <sig> --no-llm`):
+// Jupiter v6 error 6001 at 0.5% slippage, instruction 9 of 10, fix 50 -> 100 bps, fee 0.000019 SOL.
+const EXAMPLE_STEPS = [..."oooooooofn"]; // ok x8, failed, not run
 
 const FEATURES = [
   {
@@ -29,6 +31,80 @@ const FEATURES = [
   },
 ];
 
+function Check({ className = "" }: { className?: string }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fix)" strokeWidth="1.75"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${className}`}>
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+// The hero visual: what a report actually says, for one real failed swap.
+function ReportPreview() {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col rounded-2xl border border-line bg-surface">
+        <div className="flex items-center justify-between gap-4 border-b border-line-2 px-6 py-4 font-mono text-xs">
+          <span className="whitespace-nowrap text-muted">Case 36V9G2…rgcg</span>
+          <span className="text-faint tabular-nums">
+            28 Sep 2026<span className="hidden sm:inline"> · slot 451,355,941</span>
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-6 p-6">
+          <div className="flex flex-col gap-2">
+            <span className="eyebrow">Cause of death</span>
+            <p className="m-0 font-serif text-[28px] leading-[1.15]">The price moved further than you allowed</p>
+            <p className="m-0 text-sm leading-5 text-muted">
+              Jupiter stopped the swap: slippage tolerance exceeded. You allowed 0.5%.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <div className="flex gap-1" aria-hidden="true">
+              {EXAMPLE_STEPS.map((s, i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 flex-1 rounded-sm ${
+                    s === "o" ? "bg-line" : s === "f" ? "bg-fail" : "border border-dashed border-line"
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="font-mono text-xs text-faint tabular-nums">
+              Instruction 9 of 10 failed · Jupiter Aggregator v6 · error 6001
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-2 rounded-xl border border-fix-border bg-fix-bg p-4">
+            <span className="eyebrow !text-fix-text">The fix</span>
+            <p className="m-0 text-sm leading-5 text-fix-body">
+              Get a fresh quote. If it keeps failing, raise slippage from 0.5% to 1%
+            </p>
+            <span className="font-mono text-xs text-fix-muted tabular-nums">50 → 100 bps · suggested, not simulated</span>
+          </div>
+
+          <div className="flex items-center gap-2 text-sm text-text-2">
+            <Check />
+            Funds safe. Only the 0.000019 SOL network fee was charged
+          </div>
+        </div>
+
+        <div className="border-t border-line-2 px-6 py-4">
+          <Link href={`/report?sig=${EXAMPLE_SIG}`} className="text-sm no-underline">
+            Open the full report &rarr;
+          </Link>
+        </div>
+      </div>
+      <p className="m-0 px-1 text-xs leading-4 text-faint">
+        Tested on {EVAL.cases} real mainnet transactions: the right cause in {EVAL.correctCausePct}%,{" "}
+        {EVAL.madeUpNumbers} made-up numbers ({EVAL.baselineMadeUpNumbers} when an LLM reads the raw logs).
+      </p>
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <div className="relative isolate flex flex-1 flex-col">
@@ -39,29 +115,24 @@ export default function Home() {
       >
         <HeroPulse />
         {/* A dark wash behind the text column keeps the copy readable over the trace. */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_44%_48%_at_26%_48%,var(--bg)_30%,transparent_100%)] opacity-75" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_46%_52%_at_26%_50%,var(--bg)_40%,transparent_100%)] opacity-90" />
       </div>
       <SiteHeader>
         <SiteNav />
       </SiteHeader>
 
       <main className="mx-auto w-full max-w-[1280px] flex-1">
-        <section className="flex flex-col gap-14 px-4 pt-14 sm:px-12 lg:flex-row">
-          <div className="flex flex-col gap-7 lg:w-[664px] lg:shrink-0">
-            <div className="flex items-center gap-2.5">
-              <span className="size-[7px] rounded-full bg-fail" />
-              <span className="font-mono text-xs tracking-[1.4px] text-muted uppercase">
-                Solana transaction forensics
-              </span>
-            </div>
+        <section className="flex flex-col gap-12 px-4 pt-12 sm:px-12 lg:flex-row lg:items-center lg:gap-16">
+          <div className="flex flex-col gap-6 lg:w-[600px] lg:shrink-0">
+            <span className="eyebrow">Solana transaction forensics</span>
 
             <h1 className="m-0 font-serif text-[44px] leading-[1.04] font-normal tracking-[-0.5px] sm:text-[68px]">
-              Your transaction died.
+              Your transaction died
               <br />
-              <span className="text-fail italic">Here is the autopsy.</span>
+              <span className="text-muted">Here is the autopsy</span>
             </h1>
 
-            <p className="m-0 max-w-[560px] text-[17px] leading-[1.6] text-muted">
+            <p className="m-0 max-w-[576px] text-lg leading-7 text-text-2">
               Paste a failed signature. We read it from the chain, decode the program logs, and tell you
               in plain language what killed it, the exact setting to change before you retry, and whether
               your funds are safe.
@@ -69,84 +140,25 @@ export default function Home() {
 
             <SignatureForm />
 
-            <Link
-              href="/check"
-              className="flex items-center gap-3 self-start rounded-xl border border-line bg-surface px-4 py-3 text-sm !text-text-2 no-underline hover:border-muted hover:!text-text"
-            >
-              <span className="size-[7px] shrink-0 rounded-full bg-fail" />
-              Got a strange DM or airdrop instead? Check it for scams →
+            <Link href="/check" className="self-start text-sm !text-muted no-underline hover:!text-text">
+              Got a strange DM or airdrop instead? Check it for scams &rarr;
             </Link>
           </div>
 
-          <aside className="flex flex-1 flex-col gap-4 pt-2">
-            <div className="flex flex-col gap-3.5 rounded-2xl border border-line bg-surface p-[22px]">
-              <div className="flex items-center justify-between">
-                <span className="eyebrow">Tested on {EVAL.cases} real transactions</span>
-                <span className="size-[7px] rounded-full bg-fix" />
-              </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-serif text-[42px] leading-none">{EVAL.correctCausePct}%</span>
-                <span className="text-[13px] text-muted">causes identified correctly</span>
-              </div>
-              <div className="h-px bg-line" />
-              <div className="flex flex-col gap-2.5">
-                {EVAL.mix.map((row, i) => (
-                  <div key={row.label} className="flex flex-col gap-2.5">
-                    <div className="flex items-center justify-between text-[13px]">
-                      <span className="text-muted">{row.label}</span>
-                      <span className="font-mono">{row.pct}%</span>
-                    </div>
-                    <div className="h-1.5 rounded-[3px] bg-surface-2">
-                      <div
-                        className="h-1.5 rounded-[3px]"
-                        style={{ width: `${row.pct}%`, background: BAR_COLORS[i] }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="m-0 text-xs leading-[1.55] text-faint">
-                Share of the test set. {EVAL.madeUpNumbers} made-up numbers, against{" "}
-                {EVAL.baselineMadeUpNumbers} when an LLM reads the raw logs.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-[22px]">
-              <span className="eyebrow">For protocols</span>
-              <p className="m-0 text-sm leading-[1.55]">
-                Drop the widget into your app and your support channel stops answering the same question.
-              </p>
-              <Link href="/widget" className="text-sm no-underline">
-                Try the widget &rarr;
-              </Link>
-            </div>
+          <aside className="flex-1">
+            <ReportPreview />
           </aside>
         </section>
 
-        <section className="grid grid-cols-1 gap-4 px-4 pt-12 pb-4 sm:grid-cols-3 sm:px-12">
-          {FEATURES.map((f, i) => (
-            <div
-              key={f.title}
-              className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-line bg-surface p-6 transition duration-200 ease-out hover:-translate-y-1 hover:border-fail-border hover:bg-[#17191c] hover:shadow-[0_18px_40px_-18px_rgba(232,112,58,0.35)]"
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fail to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-              />
-              <div className="flex items-center justify-between">
-                <span className="flex size-10 items-center justify-center rounded-xl border border-line bg-surface-2 transition-colors duration-200 group-hover:border-fail-border group-hover:bg-fail-bg">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
-                    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-                    className="text-muted transition-colors duration-200 group-hover:text-fail">
-                    <path d={f.icon} />
-                  </svg>
-                </span>
-                <span className="font-mono text-xs text-faint transition-colors duration-200 group-hover:text-fail">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <span className="mt-1 text-[15px] font-medium">{f.title}</span>
-              <span className="text-[13px] leading-[1.55] text-muted">{f.body}</span>
+        <section className="grid grid-cols-1 gap-8 px-4 pt-20 pb-12 sm:grid-cols-3 sm:px-12">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="flex flex-col gap-2 border-t border-line pt-6">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mb-2 text-muted">
+                <path d={f.icon} />
+              </svg>
+              <span className="text-[15px] font-medium">{f.title}</span>
+              <span className="text-sm leading-[1.6] text-muted">{f.body}</span>
             </div>
           ))}
         </section>
@@ -156,7 +168,7 @@ export default function Home() {
             <div className="flex flex-col gap-3">
               <span className="eyebrow">Scam check</span>
               <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-normal">
-                Check the DM <span className="text-fail italic">before</span> it costs you.
+                Check the DM before it costs you
               </h2>
               <p className="m-0 max-w-[520px] text-[15px] leading-[1.6] text-muted">
                 Paste a message, a link or an airdropped token&apos;s name. We look for the patterns behind crypto
@@ -170,7 +182,7 @@ export default function Home() {
                   "A trained model as a second opinion, with the words behind its score",
                 ].map((item) => (
                   <li key={item} className="flex gap-2.5">
-                    <span className="mt-[8px] size-1.5 shrink-0 rounded-full bg-fail" />
+                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-faint" />
                     {item}
                   </li>
                 ))}
@@ -184,15 +196,15 @@ export default function Home() {
             </div>
 
             {/* A static copy of the live result for the "fake airdrop" example on /check. */}
-            <div aria-hidden="true" className="flex flex-col gap-3.5 rounded-xl border border-line-2 bg-bg p-5">
+            <div aria-hidden="true" className="flex flex-col gap-4 rounded-xl border border-line-2 bg-bg p-5">
               <div className="flex items-center justify-between">
                 <span className="font-serif text-[22px]">This looks like a scam.</span>
-                <span className="inline-flex h-[26px] items-center gap-2 rounded-lg border border-fail-border bg-fail-bg px-2.5 text-xs text-fail-text">
+                <span className="inline-flex h-6 items-center gap-2 rounded-lg border border-fail-border bg-fail-bg px-2.5 text-xs text-fail-text">
                   <span className="size-1.5 rounded-full bg-fail" />
                   Likely scam
                 </span>
               </div>
-              <p className="m-0 rounded-lg border border-line-2 bg-surface px-3.5 py-3 text-[13.5px] leading-[1.65] text-text-2">
+              <p className="m-0 rounded-lg border border-line-2 bg-surface px-4 py-3 text-sm leading-[1.65] text-text-2">
                 Congrats! <mark className="rounded-[3px] bg-fail-bg px-0.5 text-fail-text">You&apos;re eligible</mark> for
                 the JUP airdrop.{" "}
                 <mark className="rounded-[3px] bg-fail-bg px-0.5 text-fail-text">
@@ -205,15 +217,15 @@ export default function Home() {
                 ["Connect or sign to claim something", "Fake airdrop and migration sites ask you to connect and sign. The signature hands over your tokens."],
               ].map(([title, why]) => (
                 <div key={title} className="flex gap-2.5">
-                  <span className="mt-[7px] size-2 shrink-0 rounded-full bg-fail" />
+                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-fail" />
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[13.5px] font-medium">{title}</span>
-                    <span className="text-[12.5px] leading-[1.5] text-muted">{why}</span>
+                    <span className="text-sm font-medium">{title}</span>
+                    <span className="text-[13px] leading-5 text-muted">{why}</span>
                   </div>
                 </div>
               ))}
-              <div className="rounded-lg border border-fix-border bg-fix-bg px-3.5 py-2.5 text-[12.5px] leading-[1.5] text-fix-body">
-                <span className="font-mono text-[10.5px] tracking-[1.2px] text-fix-text uppercase">What to do · </span>
+              <div className="rounded-lg border border-fix-border bg-fix-bg px-4 py-3 text-[13px] leading-5 text-fix-body">
+                <span className="font-mono text-xs text-fix-text">What to do · </span>
                 Don&apos;t open the link. Type the real address yourself: jup.ag.
               </div>
             </div>
@@ -224,7 +236,7 @@ export default function Home() {
           <div id="embed" className="flex scroll-mt-24 flex-col gap-3 rounded-2xl border border-line bg-surface p-6 sm:p-8">
             <span className="eyebrow">Embed</span>
             <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-normal">
-              Put the autopsy where the failure happens.
+              Put the autopsy where the failure happens
             </h2>
             <p className="m-0 max-w-[620px] text-[15px] leading-[1.6] text-muted">
               One script tag adds a self-contained widget to any site. Its styles can&apos;t clash with
@@ -245,7 +257,7 @@ export default function Home() {
           <div className="flex flex-col gap-4">
             <div id="pricing" className="flex scroll-mt-24 flex-col gap-3 rounded-2xl border border-line bg-surface p-6 sm:p-8">
               <span className="eyebrow">Pricing</span>
-              <h2 className="m-0 font-serif text-[56px] leading-none font-normal">Free.</h2>
+              <h2 className="m-0 font-serif text-[56px] leading-none font-normal">Free</h2>
               <p className="m-0 text-[15px] leading-[1.6] text-muted">
                 Rektopsy only reads public transaction data, so there is nothing to pay for.
               </p>
@@ -253,10 +265,7 @@ export default function Home() {
                 {["No wallet connection", "No signing, no keys", "No fees, no account", "Open source, MIT licensed"].map(
                   (item) => (
                     <li key={item} className="flex items-center gap-2.5">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--fix)" strokeWidth="2"
-                        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
+                      <Check />
                       {item}
                     </li>
                   ),
@@ -269,7 +278,7 @@ export default function Home() {
 
             <Link
               href={`/report?sig=${EXAMPLE_SIG}`}
-              className="group flex flex-col gap-3 rounded-2xl border border-line bg-surface p-6 !text-text no-underline transition duration-200 hover:-translate-y-0.5 hover:border-fail-border sm:p-8"
+              className="group flex flex-col gap-3 rounded-2xl border border-line bg-surface p-6 !text-text no-underline transition-colors duration-150 hover:border-muted sm:p-8"
             >
               <span className="eyebrow">Share cards</span>
               <p className="m-0 text-[15px] leading-[1.6] text-muted">

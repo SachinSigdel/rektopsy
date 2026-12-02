@@ -306,7 +306,7 @@ function FixCard({ r }: { r: Autopsy }) {
     <section className="flex flex-col gap-4 rounded-[18px] border border-fix-border bg-fix-bg px-6 py-7 sm:px-8">
       <div className="flex items-center gap-2.5">
         <Check size={17} />
-        <span className="font-mono text-[11px] tracking-[1.4px] text-fix-text uppercase">The fix</span>
+        <span className="eyebrow !text-fix-text">The fix</span>
       </div>
       <p className="m-0 text-base leading-[1.65] text-fix-body">{r.fix}</p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">

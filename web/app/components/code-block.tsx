@@ -7,7 +7,7 @@ export default function CodeBlock({ code, lang, title }: { code: string; lang: s
   return (
     <div className="my-5 overflow-hidden rounded-xl border border-line-2 bg-[#0f1114]">
       <div className="flex items-center justify-between border-b border-line-2 px-4 py-2">
-        <span className="font-mono text-[11px] tracking-[1px] text-faint uppercase">{title ?? lang}</span>
+        <span className="font-mono text-xs text-faint">{title ?? lang}</span>
         <button
           type="button"
           onClick={async () => {

@@ -27,14 +27,13 @@ export default function WidgetPage() {
       </SiteHeader>
       <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-14 pb-16 sm:px-12">
         <div className="flex max-w-[720px] flex-col gap-5">
-          <div className="flex items-center gap-2.5">
-            <span className="size-[7px] rounded-full bg-fix" />
-            <span className="font-mono text-xs tracking-[1.4px] text-muted uppercase">For apps, wallets and explorers</span>
+          <div className="flex items-center">
+            <span className="eyebrow">For apps, wallets and explorers</span>
           </div>
           <h1 className="m-0 font-serif text-[40px] leading-[1.06] font-normal tracking-[-0.5px] sm:text-[56px]">
             Explain failures
             <br />
-            <span className="text-fail italic">inside your own app.</span>
+            <span className="text-muted">inside your own app</span>
           </h1>
           <p className="m-0 text-[17px] leading-[1.6] text-muted">
             One script tag adds the Rektopsy widget to any page. Your users see why their transaction failed, the

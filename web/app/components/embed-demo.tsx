@@ -263,7 +263,7 @@ function MockWidget({ phase }: { phase: Phase }) {
             Raydium AMM v4 stopped the swap: the price moved past your slippage limit. Your funds are safe.
           </p>
           <div className="rounded-lg border border-fix-border bg-fix-bg px-2.5 py-2">
-            <div className="font-mono text-[9px] tracking-[1.2px] text-fix-text uppercase">Suggested fix</div>
+            <div className="font-mono text-[11px] text-fix-text">Suggested fix</div>
             <div className="mt-1 text-[11px] leading-[1.5] text-fix-body">
               Retry with a fresh quote, or lower your minimum: you were short by 0.03%.
             </div>

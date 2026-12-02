@@ -26,7 +26,7 @@ export default function SignatureForm() {
   return (
     <>
       <form onSubmit={onSubmit} className="mt-1 flex flex-col gap-3">
-        <label htmlFor="sig" className="font-mono text-xs tracking-[1px] text-muted uppercase">
+        <label htmlFor="sig" className="eyebrow">
           Transaction signature
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -40,7 +40,7 @@ export default function SignatureForm() {
             placeholder="Paste a signature"
             spellCheck={false}
             autoComplete="off"
-            className="h-14 min-w-0 grow rounded-xl border border-line bg-surface px-[18px] font-mono text-sm text-text outline-none placeholder:text-faint focus:border-muted"
+            className="h-14 min-w-0 grow rounded-xl border border-line bg-surface px-4 font-mono text-sm text-text outline-none placeholder:text-faint focus:border-muted"
           />
           <button
             type="submit"
