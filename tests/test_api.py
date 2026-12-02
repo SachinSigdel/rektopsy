@@ -19,7 +19,7 @@ def client(monkeypatch):
     monkeypatch.setattr(decode, "IDL_CACHE", FIXTURES / "idl")
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.setattr(pipeline, "fetch_transaction",
-                        lambda sig, use_cache=True: json.loads((FIXTURES / f"{sig}.json").read_text()))
+                        lambda sig, use_cache=True, retries=4: json.loads((FIXTURES / f"{sig}.json").read_text()))
     return TestClient(api.app)
 
 

@@ -13,13 +13,14 @@ Resolution order (first hit wins, each result says where it came from):
 import base64
 import hashlib
 import json
+import re
 import time
 import zlib
 from pathlib import Path
 
 import httpx
 
-from .fetch import rpc_url
+from .fetch import read_cache, rpc_url, write_cache
 from .parse import B58_ALPHABET, RAYDIUM_AMM_V4, b58decode
 
 IDL_CACHE = Path(__file__).resolve().parent.parent / ".cache" / "idl"
@@ -150,13 +151,49 @@ def idl_address(program_id: str) -> str:
     return _b58encode(hashlib.sha256(base + b"anchor:idl" + program).digest())
 
 
+# An IDL is written by whoever deployed the program, so its size and contents are
+# untrusted. Real IDLs are tens of KB; these caps stop a decompression bomb.
+MAX_IDL_ACCOUNT = 512 * 1024      # raw account bytes
+MAX_IDL_JSON = 2 * 1024 * 1024    # decompressed JSON bytes
+MAX_IDL_ERRORS = 2000
+IDL_MISS_TTL = 24 * 3600          # re-check a program with no IDL once a day
+
+
+def _decode_idl(data: bytes) -> dict | None:
+    """8-byte discriminator, 32-byte authority, u32 length, zlib-compressed JSON."""
+    if len(data) > MAX_IDL_ACCOUNT:
+        return None
+    length = int.from_bytes(data[40:44], "little")
+    d = zlib.decompressobj()
+    try:
+        raw = d.decompress(data[44:44 + length], MAX_IDL_JSON)
+        if d.unconsumed_tail:
+            return None  # inflates past the cap: refuse rather than exhaust memory
+        idl = json.loads(raw)
+    except (zlib.error, ValueError):
+        return None
+    if not isinstance(idl, dict):
+        return None
+    errors = idl.get("errors", [])
+    if not isinstance(errors, list) or len(errors) > MAX_IDL_ERRORS:
+        return None
+    # Keep only what resolution reads, so the cache can't grow from padding fields.
+    keep = {k: idl[k] for k in ("errors", "instructions", "types", "accounts", "metadata", "name", "version")
+            if k in idl}
+    return keep
+
+
 def fetch_idl(program_id: str) -> dict | None:
     cache = IDL_CACHE / f"{program_id}.json"
     if cache.exists():
-        return json.loads(cache.read_text()) or None
+        cached = read_cache(cache)
+        if cached:
+            return cached
+        if cached == {} and read_cache(cache, IDL_MISS_TTL) == {}:
+            return None  # a recent miss
     payload = {"jsonrpc": "2.0", "id": 1, "method": "getAccountInfo",
                "params": [idl_address(program_id), {"encoding": "base64"}]}
-    for delay in (1, 2, 4, 8):
+    for delay in (1, 2, 0):
         resp = httpx.post(rpc_url(), json=payload, timeout=30)
         if resp.status_code != 429:
             break
@@ -165,17 +202,56 @@ def fetch_idl(program_id: str) -> dict | None:
     value = resp.json()["result"]["value"]
     idl = None
     if value:
-        data = base64.b64decode(value["data"][0])
-        # 8-byte discriminator, 32-byte authority, u32 length, zlib-compressed JSON
-        length = int.from_bytes(data[40:44], "little")
-        idl = json.loads(zlib.decompress(data[44:44 + length]))
-    IDL_CACHE.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(idl or {}))  # cache misses too, as {}
+        encoded = value["data"][0]
+        if len(encoded) <= MAX_IDL_ACCOUNT * 4 // 3 + 4:
+            idl = _decode_idl(base64.b64decode(encoded))
+    write_cache(cache, idl or {})  # cache misses too, as {}
     return idl
 
 
 # ---------------------------------------------------------------------------
 # Error resolution
+#
+# Error names and messages come from the failing program itself (its logs or its
+# IDL), and anyone can deploy a program. They are shown to users and passed to the
+# LLM, so they must look like error text, never like instructions or links.
+
+NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
+MESSAGE_RE = re.compile(r"^[A-Za-z0-9 ,.;:'()%+=<>/_-]{1,160}$")
+# Domains, URLs and requests for secrets have no place in an error message.
+UNSAFE_MESSAGE_RE = re.compile(
+    r"https?|www|\w\.[a-z]{2,}\b|seed|phrase|private|secret|mnemonic|recover|verif|wallet|"
+    r"connect|claim|\bdm\b|telegram|discord|support|visit|click|link|assistant|ignore|instruction",
+    re.I)
+
+
+def clean_name(name):
+    return name if isinstance(name, str) and NAME_RE.match(name) else None
+
+
+def clean_message(msg):
+    """The message if it reads like plain error text, else None (withheld)."""
+    if not isinstance(msg, str):
+        return None
+    msg = msg.strip()
+    if not MESSAGE_RE.match(msg) or UNSAFE_MESSAGE_RE.search(msg):
+        return None
+    return msg
+
+
+def _log_owner(logs: list[str], idx: int) -> str | None:
+    """The program whose frame wrote logs[idx] (top of the invoke stack there)."""
+    stack: list[str] = []
+    for line in logs[:idx]:
+        if m := _INVOKE_RE.match(line):
+            stack.append(m.group(1))
+        elif _END_RE.match(line) and stack:
+            stack.pop()
+    return stack[-1] if stack else None
+
+
+_INVOKE_RE = re.compile(r"^Program (\w+) invoke \[\d+\]$")
+_END_RE = re.compile(r"^Program \w+ (?:success|failed: .*)$")
 
 def resolve_error(facts: dict, use_network: bool = True) -> dict | None:
     """Return {name, message, program, program_name, source} for the root failure, or None."""
@@ -192,17 +268,20 @@ def resolve_error(facts: dict, use_network: bool = True) -> dict | None:
     anchor = [a for a in facts.get("anchor_errors", []) if a["program"] == program]
     if anchor:
         a = anchor[-1]
-        return {**base, "name": a["name"], "message": a["message"], "account": a.get("account"),
+        return {**base, "name": clean_name(a["name"]), "message": clean_message(a["message"]),
+                "account": clean_name(a.get("account")),
                 "source": a["source"], "resolved_by": "program log"}
 
-    # 2. Plain-text error line near the failure.
+    # 2. Plain-text error line near the failure, written by the failing program
+    #    itself (a line from another program in the stack can't speak for it).
     logs = facts.get("logs", [])
-    fail_idx = int(failure["source"][5:-1]) if failure else len(logs)
+    fail_idx = int(failure["source"][5:-1]) if failure else 0
     for i in range(fail_idx - 1, max(fail_idx - 4, -1), -1):
-        if logs[i].startswith(TEXT_ERROR_PREFIXES):
+        if logs[i].startswith(TEXT_ERROR_PREFIXES) and _log_owner(logs, i) == program:
             text = logs[i].removeprefix("Program log: ")
             name = LOCAL_ERRORS.get(program, {}).get(code, (None,))[0]
-            return {**base, "name": name, "message": text, "source": f"logs[{i}]", "resolved_by": "program log"}
+            return {**base, "name": name, "message": clean_message(text) if program not in LOCAL_ERRORS else text,
+                    "source": f"logs[{i}]", "resolved_by": "program log"}
 
     # 3. Runtime error, not program-specific.
     kind = error.get("kind") if error else None
@@ -228,8 +307,8 @@ def resolve_error(facts: dict, use_network: bool = True) -> dict | None:
     if use_network and program:
         idl = fetch_idl(program)
         for e in (idl or {}).get("errors", []):
-            if e["code"] == code:
-                return {**base, "name": e["name"], "message": e.get("msg"),
+            if isinstance(e, dict) and e.get("code") == code:
+                return {**base, "name": clean_name(e.get("name")), "message": clean_message(e.get("msg")),
                         "source": f"anchor IDL of {program}", "resolved_by": "on-chain IDL"}
 
     return {**base, "name": None, "message": None, "source": None, "resolved_by": "unknown"}

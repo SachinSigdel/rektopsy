@@ -272,14 +272,29 @@ def _lookalike(host: str) -> tuple[str, str] | None:
                 return dom, f'"{name}" is spelled to look like "{brand}"'
             if len(brand) >= 5 and len(name) >= 5 and name != brand and _edit_distance(name, brand) == 1:
                 return dom, f'"{name}" is one letter away from "{brand}"'
-            if info["contains"] and any(brand in _skeleton(lbl) for lbl in labels):
+            if info["contains"] and any(_skeleton(brand) in _skeleton(lbl) for lbl in labels):
                 return dom, f'the name "{brand}" is used on a different site'
     return None
 
 
+# Hosts are found token by token: HOST_RE backtracks badly on one long run of
+# dotted labels ("a.a.a.a..."), and no real host is longer than 253 characters.
+TOKEN_RE = re.compile(r"[^\s()\[\]<>,'\"]+")
+MAX_TOKEN = 300
+MAX_HOSTS = 25
+
+
+def _host_matches(text: str):
+    for tok in TOKEN_RE.finditer(text):
+        if len(tok.group()) <= MAX_TOKEN:
+            yield from HOST_RE.finditer(tok.group())
+
+
 def find_hosts(text: str) -> list[str]:
     hosts = []
-    for m in HOST_RE.finditer(text):
+    for m in _host_matches(text):
+        if len(hosts) >= MAX_HOSTS:
+            break
         host = m.group(1).lower().rstrip(".")
         if host.startswith("www."):
             host = host[4:]

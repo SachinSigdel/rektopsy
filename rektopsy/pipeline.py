@@ -64,11 +64,11 @@ def tx_summary(facts: dict) -> dict | None:
 
 
 def autopsy(signature: str, tx: dict | None = None, fetched: bool = False,
-            use_llm: bool = True, use_cache: bool = True) -> dict:
+            use_llm: bool = True, use_cache: bool = True, retries: int = 4) -> dict:
     """Pass `tx` with fetched=True to skip the RPC (eval fixtures)."""
     started = time.perf_counter()
     if not fetched:
-        tx = fetch_transaction(signature, use_cache=use_cache)
+        tx = fetch_transaction(signature, use_cache=use_cache, retries=retries)
     facts = extract_facts(signature, tx)
     brief = diagnose(facts, tx)
     result = explain(brief, use_llm=use_llm)

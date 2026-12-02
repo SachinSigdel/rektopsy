@@ -28,7 +28,7 @@ LOG_RE = re.compile(r"^Program log: (.*)$")
 CUSTOM_ERR_RE = re.compile(r"custom program error: (0x[0-9a-fA-F]+)")
 ANCHOR_ERR_RE = re.compile(
     r"AnchorError (?:thrown in (?P<file>\S+):(?P<line>\d+)|caused by account: (?P<account>\w+)|occurred)\. "
-    r"Error Code: (?P<name>\w+)\. Error Number: (?P<number>\d+)\. Error Message: (?P<message>.*?)\.?$"
+    r"Error Code: (?P<name>\w+)\. Error Number: (?P<number>\d{1,20})\. Error Message: (?P<message>.*?)\.?$"
 )
 # "key: 123" / "key = 123" pairs inside program logs. Digits embedded in base58
 # addresses are not matched because \b never sits between two word characters.
@@ -148,7 +148,7 @@ def parse_logs(logs: list[str], instructions: list[dict]) -> dict:
                 anchor_errors.append({
                     "program": stack[-1][0] if stack else None,
                     "name": am.group("name"),
-                    "number": int(am.group("number")),
+                    "number": int(am.group("number")),  # bounded to 20 digits by the regex
                     "message": am.group("message"),
                     "account": am.group("account"),
                     "source": f"logs[{i}]",

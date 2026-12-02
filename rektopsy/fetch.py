@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -22,6 +23,38 @@ class FetchError(Exception):
     pass
 
 
+# The API is public: cap the cache so a stream of signatures can't fill the disk.
+MAX_CACHE_FILES = int(os.environ.get("REKTOPSY_CACHE_MAX_FILES", "5000"))
+
+
+def read_cache(path: Path, max_age: float | None = None):
+    """Cached JSON, or None on a miss. A corrupt or stale entry counts as a miss."""
+    try:
+        if max_age is not None and time.time() - path.stat().st_mtime > max_age:
+            return None
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def write_cache(path: Path, data) -> None:
+    """Write atomically (temp file + rename), so a full disk or a crash never leaves a
+    truncated entry. Past MAX_CACHE_FILES the oldest tenth is dropped. Cache errors
+    never fail a request."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        entries = [e for e in os.scandir(path.parent) if e.name.endswith(".json")]
+        if len(entries) >= MAX_CACHE_FILES:
+            entries.sort(key=lambda e: e.stat().st_mtime)
+            for e in entries[: max(1, len(entries) // 10)]:
+                os.unlink(e.path)
+        tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(data))
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
 def rpc_url() -> str:
     return os.environ.get("SOLANA_RPC_URL") or DEFAULT_RPC_URL
 
@@ -33,8 +66,8 @@ def fetch_transaction(signature: str, use_cache: bool = True, retries: int = 4) 
         raise FetchError(f"not a valid transaction signature: {signature!r}")
 
     cache_path = CACHE_DIR / f"{signature}.json"
-    if use_cache and cache_path.exists():
-        return json.loads(cache_path.read_text())
+    if use_cache and (cached := read_cache(cache_path)) is not None:
+        return cached
 
     payload = {
         "jsonrpc": "2.0",
@@ -58,7 +91,6 @@ def fetch_transaction(signature: str, use_cache: bool = True, retries: int = 4) 
             raise FetchError(f"RPC error: {body['error']}")
         result = body["result"]
         if result is not None and use_cache:
-            CACHE_DIR.mkdir(parents=True, exist_ok=True)
-            cache_path.write_text(json.dumps(result))
+            write_cache(cache_path, result)
         return result
     raise FetchError("RPC rate limit: retries exhausted")

@@ -33,6 +33,12 @@ function shortId(id?: string | null): string {
   return id && id.length > 16 ? `${id.slice(0, 6)}…${id.slice(-3)}` : (id ?? "");
 }
 
+// Error names come from the failing program (its logs or IDL), and anyone can
+// deploy a program. Only an identifier-shaped name is ever printed on a card.
+function errorName(name?: string | null): string {
+  return name && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(name) ? name : "";
+}
+
 // Everything on a share card comes from the brief: categories, Python-computed
 // values and rules. No LLM prose, so no number can appear that Python didn't compute.
 export function cardFacts(r: Autopsy): CardFacts {
@@ -55,7 +61,7 @@ export function cardFacts(r: Autopsy): CardFacts {
         detail = `It needed ${num(v.over_by_pct_of_maximum)}% more than your maximum.`;
         fix = "get a fresh quote, or raise the maximum you'll pay";
       } else {
-        detail = cause.error_name ? `${cause.error_name}` : "";
+        detail = errorName(cause.error_name);
         fix = "get a fresh quote, then raise slippage if it keeps failing";
       }
       break;
@@ -91,7 +97,7 @@ export function cardFacts(r: Autopsy): CardFacts {
       detail = feeSol ? `Fee paid: ${feeSol} SOL.` : "";
       break;
     default:
-      detail = cause.error_name ?? "";
+      detail = errorName(cause.error_name);
       fix = "";
   }
 

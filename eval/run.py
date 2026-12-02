@@ -18,12 +18,14 @@ import time
 from pathlib import Path
 
 from rektopsy import decode
+from rektopsy import explain as _explain
 from rektopsy.explain import LLMUnavailable, complete
 from rektopsy.pipeline import autopsy
 from rektopsy.verify import allowed_numbers, unsupported_numbers
 
 EVAL = Path(__file__).resolve().parent
 decode.IDL_CACHE = EVAL / "fixtures" / "idl"
+_explain.RETRY_ON_429 = True  # the eval waits through rate limits; the API never does
 
 CATEGORIES = ["slippage", "compute_budget", "insufficient_funds", "account_not_found",
               "unknown_custom", "never_landed", "succeeded", "other"]

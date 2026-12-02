@@ -43,7 +43,10 @@ async function loadAutopsy(sig: string): Promise<Autopsy | null> {
       body: JSON.stringify({ signature: sig, prose: false }),
       signal: AbortSignal.timeout(20_000),
     });
-    return resp.ok ? ((await resp.json()) as Autopsy) : null;
+    if (!resp.ok) return null;
+    // A normal autopsy is a few tens of KB; refuse anything far larger.
+    const text = await resp.text();
+    return text.length > 2_000_000 ? null : (JSON.parse(text) as Autopsy);
   } catch {
     return null;
   }

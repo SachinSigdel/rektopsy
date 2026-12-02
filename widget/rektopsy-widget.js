@@ -23,8 +23,21 @@
   const TAG = "rektopsy-autopsy";
   if (customElements.get(TAG)) return;
 
-  // document.currentScript is only set while this file first runs.
-  const SCRIPT_ORIGIN = document.currentScript?.src ? new URL(document.currentScript.src).origin : null;
+  // The API this widget talks to: by default, the server it was loaded from.
+  // document.currentScript is only set while this file first runs, and the host page
+  // can shadow it with an element named "currentScript" (DOM clobbering), so trust it
+  // only if it really is this <script> element, loading a file named widget.js.
+  const DEFAULT_API = "https://rektopsy-api.onrender.com";
+  const SCRIPT_ORIGIN = (() => {
+    const el = document.currentScript;
+    if (!(el instanceof HTMLScriptElement) || !el.src) return null;
+    try {
+      const url = new URL(el.src);
+      return /\/(rektopsy-)?widget\.js$/.test(url.pathname) ? url.origin : null;
+    } catch {
+      return null;
+    }
+  })();
   const SIGNATURE_RE = /^[1-9A-HJ-NP-Za-km-z]{86,88}$/;
 
   const TITLES = {
@@ -146,7 +159,7 @@
     }
 
     get api() {
-      return (this.getAttribute("api") || SCRIPT_ORIGIN || "http://localhost:8000").replace(/\/+$/, "");
+      return (this.getAttribute("api") || SCRIPT_ORIGIN || DEFAULT_API).replace(/\/+$/, "");
     }
 
     get reportBase() {

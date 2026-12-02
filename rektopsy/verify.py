@@ -3,7 +3,8 @@
 Numbers are compared by value after normalisation ("1,000" == "1000",
 "0.50" == "0.5"). Digits inside words or addresses ("v4", base58 keys) are not
 numbers. Numbers inside the brief's own strings (e.g. "Token-2022") count as
-allowed, since the prose may repeat them.
+allowed, since the prose may repeat them, except in text the failing program
+wrote about itself (error_message, error_name).
 """
 
 import re
@@ -24,6 +25,11 @@ def numbers_in(text: str) -> list[str]:
     return [t for t in NUMBER_RE.findall(text)]
 
 
+# Free text written by the failing program itself. Anyone can deploy a program,
+# so a number inside its message is not a fact the prose may repeat.
+PROGRAM_TEXT = {"error_message", "error_name"}
+
+
 def allowed_numbers(brief) -> set[str]:
     out: set[str] = set()
 
@@ -37,8 +43,9 @@ def allowed_numbers(brief) -> set[str]:
             if n := _norm(v):
                 out.add(n)
         elif isinstance(v, dict):
-            for x in v.values():
-                walk(x)
+            for k, x in v.items():
+                if k not in PROGRAM_TEXT:
+                    walk(x)
         elif isinstance(v, (list, tuple)):
             for x in v:
                 walk(x)
