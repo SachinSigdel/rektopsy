@@ -49,7 +49,7 @@ function Check({ className = "" }: { className?: string }) {
 function ReportPreview() {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-40px_var(--card-glow)]">
+      <div className="flex flex-col rounded-2xl border border-line bg-surface">
         <div className="flex items-center justify-between gap-4 border-b border-line-2 px-6 py-4 font-mono text-xs">
           <span className="whitespace-nowrap text-muted">Case 36V9G2…rgcg</span>
           <span className="text-faint tabular-nums">
@@ -184,8 +184,8 @@ export default function Home() {
         </section>
 
         <section className="grid grid-cols-1 gap-8 px-4 pt-20 pb-12 sm:grid-cols-3 sm:px-12">
-          {FEATURES.map((f, i) => (
-            <Reveal key={f.title} delay={i * 120} className="flex flex-col gap-2 border-t border-line pt-6">
+          {FEATURES.map((f) => (
+            <Reveal key={f.title} className="flex flex-col gap-2 border-t border-line pt-6">
               <div className="rounded-xl border border-line-2 bg-surface/60 px-4 pt-4 pb-1">
                 <f.Art />
               </div>
@@ -196,7 +196,6 @@ export default function Home() {
         </section>
 
         <section id="scam-check" className="scroll-mt-24 px-4 pt-4 sm:px-12">
-          <Reveal>
           <div className="grid grid-cols-1 gap-8 rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
             <div className="flex flex-col gap-3">
               <span className="eyebrow">Scam check</span>
@@ -266,12 +265,10 @@ export default function Home() {
             </div>
             </Reveal>
           </div>
-          </Reveal>
         </section>
 
         <section className="grid grid-cols-1 gap-4 px-4 pt-4 pb-14 sm:px-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <Reveal className="flex">
-          <div id="embed" className="flex flex-1 scroll-mt-24 flex-col gap-3 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+          <div id="embed" className="flex scroll-mt-24 flex-col gap-3 rounded-2xl border border-line bg-surface p-6 sm:p-8">
             <span className="eyebrow">Embed</span>
             <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-normal">
               Put the autopsy where the failure happens
@@ -291,9 +288,8 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          </Reveal>
 
-          <Reveal delay={120} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             <div id="pricing" className="flex scroll-mt-24 flex-col gap-3 rounded-2xl border border-line bg-surface p-6 sm:p-8">
               <span className="eyebrow">Pricing</span>
               <h2 className="m-0 font-serif text-[56px] leading-none font-normal">Free</h2>
@@ -332,7 +328,7 @@ export default function Home() {
               />
               <span className="text-sm text-fail group-hover:text-fail-hover">See the full report &rarr;</span>
             </Link>
-          </Reveal>
+          </div>
         </section>
       </main>
       <SiteFooter />

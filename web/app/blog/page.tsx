@@ -4,7 +4,6 @@ import { POSTS, formatDate, readingMinutes } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
 import { SiteFooter, SiteHeader, SiteNav } from "../components/brand";
 import { JsonLd } from "../components/json-ld";
-import { Reveal } from "../components/reveal";
 
 const TITLE = "Solana transaction errors, fees and scams, explained";
 const DESCRIPTION =
@@ -57,7 +56,6 @@ export default function BlogIndex() {
         <ul className="m-0 flex list-none flex-col p-0">
           {posts.map((p) => (
             <li key={p.slug} className="border-t border-line last:border-b">
-              <Reveal>
               <Link href={`/blog/${p.slug}`} className="group flex flex-col gap-5 py-6 no-underline sm:flex-row sm:items-center sm:gap-8">
                 <span className="flex min-w-0 flex-1 flex-col gap-2">
                   <span className="eyebrow">
@@ -73,14 +71,13 @@ export default function BlogIndex() {
                   width={1200}
                   height={630}
                   loading="lazy"
-                  className="block aspect-[1200/630] h-auto w-full shrink-0 rounded-xl border border-line bg-surface transition-[border-color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:border-muted sm:w-[260px]"
+                  className="block aspect-[1200/630] h-auto w-full shrink-0 rounded-xl border border-line bg-surface transition-colors duration-150 group-hover:border-muted sm:w-[260px]"
                 />
               </Link>
-              </Reveal>
             </li>
           ))}
         </ul>
-        <p className="m-0 text-xs text-faint">Last updated {formatDate(posts[0].updated ?? posts[0].published)}.</p>
+        <p className="m-0 text-xs text-faint">Last updated {formatDate(posts[0].updated ?? posts[0].published)}</p>
       </main>
       <SiteFooter />
     </div>

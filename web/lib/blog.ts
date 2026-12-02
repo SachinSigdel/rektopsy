@@ -81,7 +81,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "slippage-tolerance-exceeded-solana",
-    title: "\"Slippage tolerance exceeded\" on Solana: what it means and how to fix it",
+    title: "“Slippage tolerance exceeded” on Solana: what it means and how to fix it",
     description:
       "Jupiter error 6001 (0x1771) means the price moved past your minimum, so the swap was refused. Your tokens are safe. Here is how to retry without overpaying.",
     keywords: ["slippage tolerance exceeded", "jupiter error 6001", "0x1771", "solana swap failed slippage", "SlippageToleranceExceeded"],
@@ -162,7 +162,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "blockhash-not-found-transaction-expired",
-    title: "\"Blockhash not found\" and expired transactions on Solana",
+    title: "“Blockhash not found” and expired transactions on Solana",
     description:
       "If an explorer can't find your Solana transaction, it most likely never landed: no fee, no funds moved. What blockhash expiry is and how to resend safely.",
     keywords: ["blockhash not found", "solana transaction expired", "block height exceeded", "solana transaction not found"],
@@ -203,7 +203,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "solana-compute-budget-exceeded",
-    title: "Solana \"compute budget exceeded\": the fix is the limit, not the fee",
+    title: "Solana “compute budget exceeded”: the fix is the limit, not the fee",
     description:
       "\"exceeded CUs meter\" means your transaction ran out of compute units. Raising the priority fee won't help; raising the compute unit limit will.",
     keywords: ["solana compute budget exceeded", "exceeded CUs meter", "ComputationalBudgetExceeded", "solana compute unit limit"],
@@ -241,7 +241,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "solana-insufficient-funds-rent",
-    title: "Solana \"insufficient funds\" when your wallet has SOL: rent explained",
+    title: "Solana “insufficient funds” when your wallet has SOL: rent explained",
     description:
       "Why Solana says insufficient funds when you can see SOL in your wallet: fees, the rent-exempt minimum, and the ~0.002 SOL a new token account needs.",
     keywords: ["solana insufficient funds", "insufficient funds for rent", "solana rent exempt", "custom program error 0x1", "insufficient lamports"],
@@ -281,7 +281,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "solana-custom-program-error-codes",
-    title: "How to read a Solana \"custom program error: 0x...\"",
+    title: "How to read a Solana “custom program error: 0x...”",
     description:
       "Turn a hex code like 0x1771 into a named error: convert to decimal, find which program raised it, and look it up in that program's error list.",
     keywords: ["custom program error", "solana error codes", "0x1771", "anchor error codes", "solana error 6000"],
@@ -318,7 +318,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "phantom-transaction-simulation-failed",
-    title: "Phantom says \"transaction simulation failed\". What now?",
+    title: "Phantom says “transaction simulation failed”. What now?",
     description:
       "Your wallet tested the transaction before sending and it would have failed. Why that's usually good news, the common causes, and when not to force it.",
     keywords: ["transaction simulation failed", "phantom simulation failed", "this transaction may fail", "solana simulation failed"],
@@ -395,7 +395,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "solana-fake-support-seed-phrase-scam",
-    title: "\"Support\" DMed me to validate my wallet: Solana support scams",
+    title: "“Support” DMed me to validate my wallet: Solana support scams",
     description:
       "Real support never DMs first and never asks for your recovery phrase. How fake Discord, Telegram and X support scams work, and the words that give them away.",
     keywords: ["solana support scam", "phantom support scam", "validate wallet scam", "seed phrase scam", "discord crypto scam dm"],

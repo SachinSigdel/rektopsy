@@ -112,6 +112,42 @@ def _prose_brief(brief: dict) -> dict:
     return strip(brief)
 
 
+# How the template says each fix value, in reading order. Keys not listed are left
+# out of the sentence (they stay in the brief and the report's evidence). Where a
+# SOL or token-unit twin exists, the raw twin is skipped.
+_PHRASES = [
+    ("slippage_pct", "you allowed {}%"),
+    ("suggested_slippage_pct", "suggested: {}%"),
+    ("shortfall_pct_of_minimum", "{}% below your minimum"),
+    ("shortfall_sol", "short by {} SOL"),
+    ("over_by_pct_of_maximum", "{}% over your maximum"),
+    ("over_by_sol", "over by {} SOL"),
+    ("your_minimum_out_raw", "your minimum out: {} raw units"),
+    ("your_maximum_in_raw", "your maximum in: {} raw units"),
+    ("consumed_cu", "used {} compute units"),
+    ("current_cu_limit", "limit was {}"),
+    ("new_cu_limit", "new limit: {}"),
+    ("new_max_priority_fee_sol", "priority fee at most {} SOL"),
+    ("have_sol", "you had {} SOL"),
+    ("need_sol", "it needed {} SOL"),
+    ("short_sol", "short by {} SOL"),
+    ("have", "you had {}"),
+    ("need", "it needed {}"),
+    ("short", "short by {}"),
+    ("account_name", "account: {}"),
+]
+
+
+def _value_phrases(vals: dict) -> list[str]:
+    out = []
+    for key, phrase in _PHRASES:
+        v = vals.get(key)
+        if v is None or v == "":
+            continue
+        out.append(phrase.format(f"{v:,}" if isinstance(v, int) and not isinstance(v, bool) else v))
+    return out
+
+
 def template(brief: dict) -> dict:
     """Deterministic fallback: only fields from the brief, no LLM."""
     cat, cause, fix, funds = brief["category"], brief.get("cause", {}), brief.get("fix") or {}, brief["funds"]
@@ -124,11 +160,7 @@ def template(brief: dict) -> dict:
         who = cause.get("failing_program_name") or cause.get("failing_program")
         what = (cause.get("error_message") or cause.get("error_name") or "an error").rstrip(".")
         cause_text = f"{who} stopped the transaction: {what}."
-    vals = fix.get("values") or {}
-    # Show human units; hide a *_raw value when a SOL/UI twin exists.
-    shown = {k: v for k, v in vals.items() if k not in ("mint", "program")
-             and not (k.endswith("_raw") and any(t in vals for t in (k[:-4], k[:-4] + "_sol")))}
-    values = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in shown.items())
+    values = ", ".join(_value_phrases(fix.get("values") or {}))
     fix_text = (fix["action"][0].upper() + fix["action"][1:] + (f" ({values})." if values else ".")) if fix else ""
     funds_text = funds["summary"][0].upper() + funds["summary"][1:]
     if "fee_sol" in funds and cat != "succeeded":

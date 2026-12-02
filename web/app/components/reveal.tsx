@@ -2,16 +2,15 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-// Fades its content up the first time it scrolls into view, and starts any
-// `.on-reveal` animations inside it. Without JS (or with reduced motion) the
-// content is simply shown: see `.reveal` in globals.css.
-export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+// Starts the `.on-reveal` animations inside it the first time it scrolls into
+// view. The container itself doesn't move. Without JS (or with reduced motion)
+// everything is simply shown: see `.reveal` in globals.css.
+export function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const show = () => {
-      el.style.transitionDelay = `${delay}ms`;
       el.dataset.shown = "";
     };
     if (!("IntersectionObserver" in window)) return show();
@@ -26,7 +25,7 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [delay]);
+  }, []);
   return (
     <div ref={ref} className={`reveal ${className}`}>
       {children}

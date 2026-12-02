@@ -32,7 +32,6 @@
   --fix-bg: #10181a;
   --fix-border: #234641;
   --header-shadow: rgba(0, 0, 0, 0.8);
-  --card-glow: rgba(232, 112, 58, 0.25);
 }
 
 :root[data-theme="light"] {
@@ -63,7 +62,6 @@
   --fix-bg: #e7f3f0;
   --fix-border: #b4d9cf;
   --header-shadow: rgba(40, 30, 20, 0.12);
-  --card-glow: rgba(196, 80, 26, 0.14);
   color-scheme: light;
 }
 
@@ -139,8 +137,8 @@ a:hover {
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes flash-fail {
-  0%, 100% { box-shadow: 0 0 0 0 transparent; }
-  40% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--fail) 35%, transparent); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
 }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes sweep {
@@ -155,10 +153,10 @@ a:hover {
 }
 @keyframes blink { 50% { opacity: 0.35; } }
 
-/* Scroll reveal: <Reveal> sets data-shown when the element enters the viewport. */
+/* Scroll trigger: <Reveal> sets data-shown when it enters the viewport, which starts
+   the explanatory animations inside it (feature drawings, the scam scan). The
+   container itself doesn't move. */
 @media (scripting: enabled) {
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .reveal[data-shown] { opacity: 1; transform: none; }
   /* Children animate only once their reveal fires. */
   .reveal:not([data-shown]) .on-reveal, .reveal:not([data-shown]) .on-reveal * { animation-play-state: paused !important; }
 }
@@ -179,7 +177,6 @@ a:hover {
 .slide-to { transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
   .assemble > *, .step-bar, .step-bar-fail, .rise-in, .fade-in, .grow-in, .mark-in, .blink { animation: none !important; }
   .mark-in { background-color: var(--fail-bg); color: var(--fail-text); }
   .draw-in { animation: none !important; stroke-dashoffset: 0; }
