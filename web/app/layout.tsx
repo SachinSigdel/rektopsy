@@ -34,6 +34,11 @@ export const metadata: Metadata = {
   keywords: ["solana transaction failed", "why did my solana transaction fail", "solana error decoder",
     "slippage tolerance exceeded", "solana scam checker", "failed transaction explorer"],
   robots: { index: true, follow: true },
+  // Search Console / Bing Webmaster ownership tags, set in Vercel env (only rendered when set).
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+  },
   openGraph: {
     siteName: "Rektopsy",
     type: "website",

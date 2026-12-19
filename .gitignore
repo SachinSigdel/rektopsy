@@ -43,3 +43,6 @@ AGENTS.md
 
 # Scam-check training data (downloaded by scam/fetch_data.py)
 scam/data/
+
+# Brainstorm mockups (local only)
+.superpowers/

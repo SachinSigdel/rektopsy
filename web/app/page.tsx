@@ -2,21 +2,18 @@ import { API_URL } from "@/lib/api";
 import { EVAL } from "@/lib/eval-stats";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
+import { SITE_HOST, SITE_URL } from "@/lib/site";
 import { JsonLd } from "./components/json-ld";
 import { ChainArt, FixArt, ReceiptArt } from "./components/feature-art";
 import { Reveal } from "./components/reveal";
 import { SiteHeader, SiteNav, SiteFooter } from "./components/brand";
 import EmbedDemo from "./components/embed-demo";
+import HeroDemo from "./components/hero-demo";
 import HeroPulse from "./components/hero-pulse";
 import SignatureForm from "./signature-form";
 
 // Reference transaction (real user, Jupiter slippage at 0.5%): used for the share-card example.
 const EXAMPLE_SIG = "36V9G2WgBdWsZNdgsb1V2U4jJ9xGfNC5ehv9YeKrGnvhXjKNTgcBoJian5VtRNFBHYegjhbRWtQ1eBwmqXJEgrcg";
-
-// Static preview of the real report for EXAMPLE_SIG (from `python -m rektopsy <sig> --no-llm`):
-// Jupiter v6 error 6001 at 0.5% slippage, instruction 9 of 10, fix 50 -> 100 bps, fee 0.000019 SOL.
-const EXAMPLE_STEPS = [..."oooooooofn"]; // ok x8, failed, not run
 
 const FEATURES = [
   {
@@ -42,72 +39,6 @@ function Check({ className = "" }: { className?: string }) {
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${className}`}>
       <path d="M20 6 9 17l-5-5" />
     </svg>
-  );
-}
-
-// The hero visual: what a report actually says, for one real failed swap.
-function ReportPreview() {
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col rounded-2xl border border-line bg-surface">
-        <div className="flex items-center justify-between gap-4 border-b border-line-2 px-6 py-4 font-mono text-xs">
-          <span className="whitespace-nowrap text-muted">Case 36V9G2…rgcg</span>
-          <span className="text-faint tabular-nums">
-            28 Sep 2026<span className="hidden sm:inline"> · slot 451,355,941</span>
-          </span>
-        </div>
-
-        <div className="assemble flex flex-col gap-6 p-6">
-          <div className="flex flex-col gap-2" style={{ "--i": 0 } as React.CSSProperties}>
-            <span className="eyebrow">Cause of death</span>
-            <p className="m-0 font-serif text-[28px] leading-[1.15]">The price moved further than you allowed</p>
-            <p className="m-0 text-sm leading-5 text-muted">
-              Jupiter stopped the swap: slippage tolerance exceeded. You allowed 0.5%.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2" style={{ "--i": 1 } as React.CSSProperties}>
-            <div className="flex gap-1" aria-hidden="true">
-              {EXAMPLE_STEPS.map((s, i) => (
-                <span
-                  key={i}
-                  style={{ "--i": i } as React.CSSProperties}
-                  className={`h-1.5 flex-1 rounded-sm ${
-                    s === "o" ? "step-bar bg-line" : s === "f" ? "step-bar-fail bg-fail" : "border border-dashed border-line"
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="font-mono text-xs text-faint tabular-nums">
-              Instruction 9 of 10 failed · Jupiter Aggregator v6 · error 6001
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2 rounded-xl border border-fix-border bg-fix-bg p-4" style={{ "--i": 7 } as React.CSSProperties}>
-            <span className="eyebrow !text-fix-text">The fix</span>
-            <p className="m-0 text-sm leading-5 text-fix-body">
-              Get a fresh quote. If it keeps failing, raise slippage from 0.5% to 1%
-            </p>
-            <span className="font-mono text-xs text-fix-muted tabular-nums">50 → 100 bps · suggested, not simulated</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-sm text-text-2" style={{ "--i": 9 } as React.CSSProperties}>
-            <Check />
-            Funds safe. Only the 0.000019 SOL network fee was charged
-          </div>
-        </div>
-
-        <div className="border-t border-line-2 px-6 py-4">
-          <Link href={`/report?sig=${EXAMPLE_SIG}`} className="text-sm no-underline">
-            Open the full report &rarr;
-          </Link>
-        </div>
-      </div>
-      <p className="m-0 px-1 text-xs leading-4 text-faint">
-        Tested on {EVAL.cases} real mainnet transactions: the right cause in {EVAL.correctCausePct}%,{" "}
-        {EVAL.madeUpNumbers} made-up numbers ({EVAL.baselineMadeUpNumbers} when an LLM reads the raw logs).
-      </p>
-    </div>
   );
 }
 
@@ -155,8 +86,10 @@ export default function Home() {
       </SiteHeader>
 
       <main className="mx-auto w-full max-w-[1280px] flex-1">
-        <section className="flex flex-col gap-12 px-4 pt-12 sm:px-12 lg:flex-row lg:items-center lg:gap-16">
-          <div className="flex flex-col gap-6 lg:w-[600px] lg:shrink-0">
+        {/* Hero and features share one grid so the demo window can stay pinned (lg+) while the
+            copy and the three features scroll past it, like the editor window on code.visualstudio.com. */}
+        <section className="flex flex-col gap-12 px-4 pt-12 sm:px-12 lg:grid lg:grid-cols-[600px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-0">
+          <div className="flex flex-col gap-6 lg:col-start-1 lg:row-start-1">
             <span className="eyebrow">Solana transaction forensics</span>
 
             <h1 className="m-0 font-serif text-[44px] leading-[1.04] font-normal tracking-[-0.5px] sm:text-[68px]">
@@ -178,21 +111,27 @@ export default function Home() {
             </Link>
           </div>
 
-          <aside className="flex-1">
-            <ReportPreview />
+          <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <div className="flex flex-col gap-3 lg:sticky lg:top-24">
+              <HeroDemo host={SITE_HOST} />
+              <p className="m-0 px-1 text-xs leading-4 text-faint">
+                Tested on {EVAL.cases} real mainnet transactions: the right cause in {EVAL.correctCausePct}%,{" "}
+                {EVAL.madeUpNumbers} made-up numbers ({EVAL.baselineMadeUpNumbers} when an LLM reads the raw logs).
+              </p>
+            </div>
           </aside>
-        </section>
 
-        <section className="grid grid-cols-1 gap-8 px-4 pt-20 pb-12 sm:grid-cols-3 sm:px-12">
-          {FEATURES.map((f) => (
-            <Reveal key={f.title} className="flex flex-col gap-2 border-t border-line pt-6">
-              <div className="rounded-xl border border-line-2 bg-surface/60 px-4 pt-4 pb-1">
-                <f.Art />
-              </div>
-              <span className="mt-2 text-[15px] font-medium">{f.title}</span>
-              <span className="text-sm leading-[1.6] text-muted">{f.body}</span>
-            </Reveal>
-          ))}
+          <div className="grid grid-cols-1 gap-8 pt-8 pb-12 sm:grid-cols-3 lg:col-start-1 lg:row-start-2 lg:grid-cols-1 lg:gap-14 lg:pt-28 lg:pb-28">
+            {FEATURES.map((f) => (
+              <Reveal key={f.title} className="flex flex-col gap-2 border-t border-line pt-6 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-x-8">
+                <div className="rounded-xl border border-line-2 bg-surface/60 px-4 pt-4 pb-1 lg:row-span-2">
+                  <f.Art />
+                </div>
+                <span className="mt-2 text-[15px] font-medium lg:mt-0">{f.title}</span>
+                <span className="text-sm leading-[1.6] text-muted">{f.body}</span>
+              </Reveal>
+            ))}
+          </div>
         </section>
 
         <section id="scam-check" className="scroll-mt-24 px-4 pt-4 sm:px-12">

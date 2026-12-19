@@ -38,10 +38,13 @@ export const POSTS: Post[] = [
       "Slippage, an expired blockhash, compute limits, missing SOL for rent: how to tell which one killed your Solana transaction, and the fix for each.",
     keywords: ["solana transaction failed", "why did my solana transaction fail", "solana failed transaction", "phantom transaction failed"],
     published: D,
+    updated: "2026-12-13",
     tag: "Guides",
     cta: "autopsy",
     art: { big: "failed:", caption: "the first failed line in the logs is the cause", tone: "fail" },
     body: [
+      { p: "**Short answer:** most failed Solana swaps fail on **slippage**: the price moved past the minimum you accepted, so the program refused the trade. The other usual causes are running out of **compute**, not enough **SOL** (often for rent), an account that **doesn't exist yet**, an **expired blockhash**, or a program-specific **error code**. If the transaction landed, everything was rolled back and you only paid the network fee. The exact reason is in the transaction's program logs: the first line that says `failed`." },
+      { p: "Failure is common on Solana. A study of the network from August 2023 to July 2024 counted over 1.5 billion failed transactions; 67.18% of them failed because a price or profit condition wasn't met, or because of an invalid status error. Most came from trading bots, which failed 58.43% of the time, against 6.22% for accounts run by people ([ISSTA 2025](https://arxiv.org/abs/2504.18055))." },
       { p: "A failed Solana transaction looks the same in every wallet: a red \"Failed\" and very little else. The real reason is always written down, though. Every transaction that reaches the chain keeps its **program logs**, and the line that explains the failure is in there. This guide covers the causes we see most often and how to recognise each one." },
       { h2: "First: did it land at all?" },
       { p: "There are two very different kinds of failure. A transaction that **landed and failed** has a record on chain: an explorer shows it, the network fee was charged, and nothing else changed. A transaction that **never landed** has no record at all: explorers say they can't find it, no fee was charged and no funds moved. If you can't find your signature anywhere, read [Blockhash not found](/blog/blockhash-not-found-transaction-expired)." },

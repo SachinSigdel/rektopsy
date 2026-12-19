@@ -183,6 +183,19 @@ a:hover {
   .scan-sweep { display: none; }
   .slide-to { transition: none !important; }
 }
+/* Hero window (hero-demo.tsx): scenes share one grid cell and cross-fade; the failure
+   toast rises in. Before hydration the body stays hidden (only when the demo will play),
+   so the finished report doesn't flash before the story starts. */
+.demo-scene { transition: opacity 0.4s ease, visibility 0.4s; }
+.demo-scene[data-on="false"] { opacity: 0; visibility: hidden; }
+.demo-pop[data-on="true"] { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hero-demo:not([data-ready]) .demo-body { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-scene { transition: none !important; }
+  .demo-pop { animation: none !important; }
+}
 /* FixArt: the teal marker slides from 0.5% to 1% (x(1) - x(0.5) = 43.33 user units). */
 .fix-marker { transform: translateX(43.33px); }
 @media (scripting: enabled) {
