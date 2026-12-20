@@ -9,7 +9,7 @@ export default function ScamAct({ compact = false }: { compact?: boolean }) {
   const H = compact ? "h2" : "h1";
   return (
     <>
-      <div className="hm-pin">
+      <div className="hm-pin ss-pin">
         <section className="hm-hero">
           <H>
             <span className="hm-pre">The DM says</span>

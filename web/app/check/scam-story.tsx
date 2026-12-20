@@ -117,7 +117,7 @@ export default function ScamStory() {
 
         {/* 1: the message */}
         <div className={`hs-call ss-msg ${cls(1)} ${on(3) ? "scanned" : ""} ${beat === 3 ? "cur" : ""}`} data-c="msg">
-          <span className="hs-k">Jupiter · X reply</span>
+          <span className="hs-k"><i>1</i>A reply on X, from &ldquo;Jupiter&rdquo;</span>
           <span className="ss-text">
             {MESSAGE.a}<mark>{MESSAGE.free}</mark>{MESSAGE.b}<mark className="ss-claim">{MESSAGE.claim}</mark>{MESSAGE.c}
           </span>
@@ -126,6 +126,7 @@ export default function ScamStory() {
 
         {/* 2: the trap, if you click */}
         <div className={`hs-call ss-trap ${cls(2, 3)}`} data-c="trap">
+          <span className="hs-k"><i>2</i>If you click</span>
           <span className="ss-url">jup1ter.ag/claim</span>
           <span className="ss-site">Claim your JUP</span>
           <span className="ss-btn">Connect wallet</span>
@@ -136,16 +137,19 @@ export default function ScamStory() {
         {/* 4: the flags */}
         <div className={`hs-call ss-flag ss-look ${cls(4)}`} data-c="look">
           <span className="ss-sev high">high</span>
+          <span className="hs-k"><i>4</i>Red flag</span>
           <span className="hs-big">Link imitates a real site</span>
           <span className="hs-src">&ldquo;jup1ter&rdquo; is spelled to look like &ldquo;jupiter&rdquo;. The real site is jup.ag.</span>
         </div>
         <div className={`hs-call ss-flag ss-connect ${cls(4)}`} data-c="connect">
           <span className="ss-sev high">high</span>
+          <span className="hs-k"><i>4</i>Red flag</span>
           <span className="hs-big">Connect or sign to claim something</span>
           <span className="hs-src">The signature hands over your tokens.</span>
         </div>
         <div className={`hs-call ss-flag ss-hurry ${cls(4)}`} data-c="hurry">
           <span className="ss-sev">medium</span>
+          <span className="hs-k"><i>4</i>Red flag</span>
           <span className="hs-big">Pushes you to hurry</span>
           <span className="hs-src">Real offers don&apos;t vanish in an hour.</span>
         </div>

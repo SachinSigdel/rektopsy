@@ -52,7 +52,7 @@ export default function Home() {
           <section className="hm-hero">
             <h1>
               <span className="hm-pre">Your wallet says</span>
-              <span className="hm-code">0x1771</span>
+              <span className="hm-code">0x1</span>
               <span className="hm-post">We say what it means.</span>
             </h1>
             <div>
@@ -75,7 +75,7 @@ export default function Home() {
                 <div className="hm-loglines">
                   {[80, 60, 90, 50, 75, 40, 66].map((w, i) => <i key={i} className={i === 4 ? "hit" : ""} style={{ width: `${w}%` }} />)}
                 </div>
-                <span className="hm-chip">0x1771 → 6001</span>
+                <span className="hm-chip">0x1 → not enough SOL</span>
               </div>
               <div className="tt"><b>Autopsy</b><span>why it failed</span></div>
             </Link>

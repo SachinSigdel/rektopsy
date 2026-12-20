@@ -5,16 +5,16 @@ export const SIGNATURE_RE = /^[1-9A-HJ-NP-Za-km-z]{86,88}$/;
 // Real mainnet transactions from eval/cases.json, used by the "Try one" chips.
 export const EXAMPLES = [
   {
+    label: "not enough SOL",
+    sig: "2LwJPE79KPLo1S1BjVX4DkKwECK2s3VSqpJfdgPp5n2Pn6AgcxBjNAmLPW3gHrDF9FwJPLo768BMZwWtfqUUmxXA",
+  },
+  {
     label: "slippage exceeded",
     sig: "2KhUjNQsVikHC6JnpigNW4fhspGJYPM7SsgutEXjR6mj8ufLgSdVwA9KZEeMjCdhxGcMMMJG91rUyYM9h32c94zX",
   },
   {
     label: "compute budget",
     sig: "5qF9ozWpdZoRKwQSxS7GZqn55RiXCtAGRabjZRArXf1TcHKcDwdRUDkaLjzRyR4DgmyJHPgLqEsKpMZ9xR9gLvMb",
-  },
-  {
-    label: "0x1771",
-    sig: "36V9G2WgBdWsZNdgsb1V2U4jJ9xGfNC5ehv9YeKrGnvhXjKNTgcBoJian5VtRNFBHYegjhbRWtQ1eBwmqXJEgrcg",
   },
 ];
 
