@@ -35,7 +35,8 @@
 
 /* ===== hero: the error code is the headline ===== */
 .hm-hero { position: relative; padding: 36px 0 0; text-align: center; }
-.hm-hero h1 { margin: 0; font-weight: 400; }
+.hm-hero h1, .hm-hero h2 { margin: 0; font-weight: 400; }
+.hm-scam { margin-top: 130px; scroll-margin-top: 40px; }
 .hm-pre, .hm-post { display: block; font-family: var(--hm-serif); font-size: clamp(34px, 5vw, 64px); line-height: 1; position: relative; z-index: 2; }
 .hm-code {
   display: block; font-family: var(--hm-serif); font-style: italic; font-size: clamp(116px, 27vw, 400px);

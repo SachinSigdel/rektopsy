@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "./components/json-ld";
 import { SiteHeader, SiteNav, SiteFooter } from "./components/brand";
 import HeroStory from "./components/hero-story";
+import ScamAct from "./check/scam-act";
 import SignatureForm from "./signature-form";
 import "./home.css";
 
@@ -73,7 +74,7 @@ export default function Home() {
               </div>
               <div className="tt"><b>Autopsy</b><span>why it failed</span></div>
             </Link>
-            <Link href="/check" className="hm-tile">
+            <Link href="#scam" className="hm-tile">
               <div className="art" aria-hidden="true">
                 <div className="hm-dm">
                   Congrats! <mark>You&apos;re eligible</mark> for the JUP airdrop. <mark className="d2">Connect your wallet</mark> at{" "}
@@ -103,6 +104,11 @@ export default function Home() {
               <span>Free</span><span>Read-only</span><span>No wallet</span><span>Open source</span>
             </div>
           </section>
+
+          {/* The scam check, the whole page's worth, as the second act. */}
+          <div id="scam" className="hm-scam">
+            <ScamAct heading="h2" />
+          </div>
 
           <section className="hm-big" aria-label={`Tested on ${EVAL.cases} real mainnet transactions`}>
             <div className="hm-cell o">
