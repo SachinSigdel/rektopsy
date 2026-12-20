@@ -5,7 +5,6 @@ import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "./components/json-ld";
 import { SiteHeader, SiteNav, SiteFooter } from "./components/brand";
 import HeroStory from "./components/hero-story";
-import ScamAct from "./check/scam-act";
 import SignatureForm from "./signature-form";
 import "./home.css";
 
@@ -63,11 +62,6 @@ export default function Home() {
           </div>
 
 
-          {/* The scam check, the whole page's worth, right after the hero. */}
-          <div id="scam" className="hm-scam">
-            <ScamAct compact />
-          </div>
-
           <div className="hm-tiles">
             <Link href="#try" className="hm-tile">
               <div className="art" aria-hidden="true">
@@ -79,7 +73,7 @@ export default function Home() {
               </div>
               <div className="tt"><b>Autopsy</b><span>why it failed</span></div>
             </Link>
-            <Link href="#scam" className="hm-tile">
+            <Link href="/check" className="hm-tile">
               <div className="art" aria-hidden="true">
                 <div className="hm-dm">
                   Congrats! <mark>You&apos;re eligible</mark> for the JUP airdrop. <mark className="d2">Connect your wallet</mark> at{" "}
