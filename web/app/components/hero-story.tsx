@@ -28,7 +28,7 @@ const STEPS = [0.04, 0.24, 0.38, 0.5, 0.62, 0.74]; // progress where beats 1..6 
 const CAPTIONS = [
   "",
   "Your swap failed. We read all 127 lines of its program log, straight from Solana.",
-  "The log ends in error 0x1771. Jupiter's published error list says 6001: slippage tolerance exceeded.",
+  "The log ends in error 0x1771. Jupiter's published error list says 6001 means: slippage limit hit.",
   "Cause: the price moved more than the 0.5% you allowed, so Jupiter cancelled the swap.",
   "Fix: get a fresh quote. If it fails again, raise slippage to 1%.",
   "Funds: no tokens moved. Only the 0.000019 SOL network fee was charged.",
@@ -144,7 +144,7 @@ export default function HeroStory() {
         <div className={`hs-call hs-decode ${cls(2)}`} data-c="decode">
           <span className="hs-k">Jupiter error</span>
           <span className="hs-chips"><b>0x1771</b>→<b>6001</b></span>
-          <span className="hs-name">SlippageToleranceExceeded</span>
+          <span className="hs-name">Slippage limit hit</span>
           <span className="hs-src">from Jupiter&apos;s on-chain error list</span>
         </div>
         <div className={`hs-call hs-cause ${cls(3)}`} data-c="cause">
@@ -184,7 +184,7 @@ export default function HeroStory() {
       </div>
       <p className="hm-sr">
         Example: a real Jupiter swap failed with error 0x1771. Rektopsy read its 127 program log lines and decoded
-        0x1771 as error 6001, SlippageToleranceExceeded. The price moved past the 0.5% slippage allowed; the fix is to
+        0x1771 as error 6001: slippage limit hit. The price moved past the 0.5% slippage allowed; the fix is to
         raise slippage to 1%; funds are safe, only the 0.000019 SOL fee was charged.
       </p>
     </>
