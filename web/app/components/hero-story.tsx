@@ -24,6 +24,17 @@ const LOG = [
 // beat: 0 rest · 1 read · 2 decode · 3 cause · 4 fix · 5 funds · 6 check
 const STEPS = [0.04, 0.24, 0.38, 0.5, 0.62, 0.74]; // progress where beats 1..6 start
 
+// What each beat means, in plain words (the caption under the button).
+const CAPTIONS = [
+  "",
+  "Your swap failed. We read all 127 lines of its program log, straight from Solana.",
+  "The log ends in error 0x1771. Jupiter's published error list says 6001: slippage tolerance exceeded.",
+  "Cause: the price moved more than the 0.5% you allowed, so Jupiter cancelled the swap.",
+  "Fix: get a fresh quote. If it fails again, raise slippage to 1%.",
+  "Funds: no tokens moved. Only the 0.000019 SOL network fee was charged.",
+  "Every number here was read from the chain. The AI only writes the sentences.",
+];
+
 type Pt = { x: number; y: number };
 type Wire = { from: Pt; to: Pt };
 
@@ -60,6 +71,23 @@ export default function HeroStory() {
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
   }, []);
 
+  // Drama on the hero itself (it is our parent): state classes for the code and the
+  // heartbeat line, plus a red flash when it dies and a thud each time a callout lands.
+  const last = useRef(0);
+  useEffect(() => {
+    const hero = box.current!.parentElement!;
+    hero.classList.toggle("hs-dead", beat >= 1 && beat < 6);
+    hero.classList.toggle("hs-reading", beat === 1);
+    hero.classList.toggle("hs-open", beat >= 2);
+    hero.classList.toggle("hs-done", beat >= 6);
+    const kick = (c: string) => { hero.classList.remove(c); void hero.offsetWidth; hero.classList.add(c); };
+    if (beat > last.current) {
+      if (beat === 1) kick("hs-flash-on");
+      if (beat >= 2) kick("hs-thud");
+    }
+    last.current = beat;
+  }, [beat]);
+
   // Leader lines: from each callout's inner edge to a point on the giant code.
   useLayoutEffect(() => {
     const el = box.current!;
@@ -68,8 +96,9 @@ export default function HeroStory() {
       const code = el.parentElement!.querySelector(".hm-code")!.getBoundingClientRect();
       const rel = (x: number, y: number) => ({ x: x - hero.left, y: y - hero.top });
       const at = (k: string, side: "l" | "r") => {
-        const r = el.querySelector(`[data-c="${k}"]`)!.getBoundingClientRect();
-        return rel(side === "l" ? r.left : r.right, r.top + r.height / 2);
+        // Layout box, not getBoundingClientRect: hidden callouts are scaled and moved.
+        const c = el.querySelector<HTMLElement>(`[data-c="${k}"]`)!;
+        return { x: side === "l" ? c.offsetLeft : c.offsetLeft + c.offsetWidth, y: c.offsetTop + c.offsetHeight / 2 };
       };
       const w = code.width, h = code.height;
       setWires({
@@ -104,6 +133,9 @@ export default function HeroStory() {
           <div className="col">{[...LOG, ...LOG].map((l, i) => <div key={i} className={l.includes("failed") ? "f" : ""}>{l}</div>)}</div>
         </div>
         <div className={`hs-scan ${beat === 1 ? "on" : ""}`} />
+        <div className="hs-flash" />
+        <div className="hs-vig" />
+        <svg className="hs-flat" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 H2400" /></svg>
 
         <svg className="hs-wires">
           {(["decode", "cause", "fix", "funds"] as const).map((k, i) => (
@@ -116,19 +148,23 @@ export default function HeroStory() {
           <span className="hs-k">Jupiter error</span>
           <span className="hs-chips"><b>0x1771</b>→<b>6001</b></span>
           <span className="hs-name">SlippageToleranceExceeded</span>
+          <span className="hs-src">from Jupiter&apos;s on-chain error list</span>
         </div>
         <div className={`hs-call hs-cause ${cls(3)}`} data-c="cause">
           <span className="hs-k">Cause of death</span>
           <span className="hs-big">The price moved past your <span className="hs-n">0.5%<Tick show={on(6)} /></span></span>
+          <span className="hs-src">from the program log, instruction 9</span>
         </div>
         <div className={`hs-call hs-fix ${cls(4)}`} data-c="fix">
           <span className="hs-k">The fix</span>
           <span className="hs-big">Raise slippage to <span className="hs-n">1%<Tick show={on(6)} /></span></span>
           <span className="hs-slider"><i className="old" /><i className="knob" /><span>0.5%</span><span>1%</span></span>
+          <span className="hs-src">rule: double your setting, at most 3%</span>
         </div>
         <div className={`hs-call hs-funds ${cls(5)}`} data-c="funds">
           <span className="hs-k">Funds</span>
           <span className="hs-big">Safe. Only the <span className="hs-n">0.000019 SOL<Tick show={on(6)} /></span> fee</span>
+          <span className="hs-src">from balances before vs after</span>
         </div>
 
         <div className={`hs-stamp ${cls(6)}`}>Decoded</div>
@@ -139,8 +175,15 @@ export default function HeroStory() {
       <span className={`hm-sticker t hm-float s3 ${on(6) ? "hs-boing" : ""}`} style={{ animationDelay: "-3s" }} aria-hidden="true">0 made-up numbers</span>
       <span className="hm-sticker hm-float s4" style={{ animationDelay: "-2s" }} aria-hidden="true">free · no wallet</span>
 
-      <div className={`hs-hint ${progress > 0.02 ? "gone" : ""}`} aria-hidden="true">
+      <div className={`hs-hint ${beat > 0 ? "gone" : ""}`} aria-hidden="true">
         Scroll to see the autopsy <span>↓</span>
+      </div>
+      <div className={`hs-caption ${beat > 0 ? "on" : ""}`} aria-hidden="true">
+        <span className="hs-step">
+          {Array.from({ length: 6 }, (_, i) => <i key={i} className={i < beat ? "on" : ""} />)}
+          <b>{Math.max(beat, 1)}/6</b>
+        </span>
+        <span key={beat} className="hs-say">{CAPTIONS[beat]}</span>
       </div>
       <p className="hm-sr">
         Example: a real Jupiter swap failed with error 0x1771. Rektopsy read its 127 program log lines and decoded

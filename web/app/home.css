@@ -68,7 +68,7 @@
 .hm-pin { height: 280vh; position: relative; }
 .hm-pin > .hm-hero { position: sticky; top: 72px; }
 @media (max-width: 899px) { .hm-pin { height: 240vh; } .hm-pin > .hm-hero { top: 64px; } }
-.hs-hint { margin-top: 26px; font-family: var(--hm-mono); font-size: 13px; color: var(--muted); transition: opacity 0.4s; position: relative; z-index: 3; }
+.hs-hint { font-family: var(--hm-mono); font-size: 13px; color: var(--muted); transition: opacity 0.4s; position: relative; z-index: 3; }
 .hs-hint span { display: inline-block; margin-left: 4px; color: var(--fail); animation: hs-nudge 1.4s ease-in-out infinite; }
 .hs-hint.gone { opacity: 0; }
 @keyframes hs-nudge { 50% { transform: translateY(5px); } }
@@ -96,7 +96,7 @@
 .hs-wires path.on { stroke-dashoffset: 0; opacity: 1; }
 
 .hs-call {
-  position: absolute; z-index: 5; width: 230px; text-align: left; background: var(--surface); color: var(--text);
+  position: absolute; z-index: 5; width: 262px; text-align: left; background: var(--surface); color: var(--text);
   border: 2px solid var(--text); border-radius: 14px; padding: 12px 14px; box-shadow: 5px 5px 0 var(--text);
   opacity: 0; transform: translateY(10px) rotate(var(--r, 0deg)) scale(0.92);
   transition: opacity 0.35s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -109,15 +109,15 @@
   font: 600 10px/16px var(--font-plex-sans), sans-serif; text-align: center; transform: scale(0); transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
 .hs-tick.on { transform: scale(1); }
 .hs-n:has(.hs-tick.on) { color: var(--fix-text); }
-.hs-decode { right: 0; top: 205px; --r: 2deg; }
+.hs-decode { right: -10px; top: 196px; --r: 2deg; }
 .hs-decode .hs-chips { display: flex; align-items: center; gap: 8px; font-family: var(--hm-mono); }
 .hs-decode .hs-chips b { font-weight: 600; font-size: 15px; background: var(--fail-bg); color: var(--fail-text); border: 1.5px solid var(--text); border-radius: 7px; padding: 2px 8px; }
 .hs-decode .hs-chips b + b { background: var(--fail); color: var(--fail-ink); }
 .hs-name { display: block; margin-top: 6px; font-family: var(--hm-mono); font-size: 12.5px; font-weight: 500; color: var(--fail-text); }
-.hs-cause { left: 0; top: 190px; --r: -2deg; }
-.hs-fix { right: 0; top: 352px; --r: -1.5deg; background: var(--fix-bg); border-color: var(--text); }
+.hs-cause { left: -10px; top: 182px; --r: -2deg; }
+.hs-fix { right: -10px; top: 342px; --r: -1.5deg; background: var(--fix-bg); border-color: var(--text); }
 .hs-fix .hs-k { color: var(--fix-text); }
-.hs-funds { left: 0; top: 372px; --r: 1.5deg; }
+.hs-funds { left: -10px; top: 350px; --r: 1.5deg; }
 .hs-slider { position: relative; display: block; height: 30px; margin-top: 8px; }
 .hs-slider::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 3px; background: var(--fix-border); }
 .hs-slider .old { position: absolute; left: 25%; top: 3px; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: var(--fail); }
@@ -135,6 +135,57 @@
 }
 .hs-stamp.on { opacity: 1; transform: translate(-50%, -50%) rotate(-11deg) scale(1); }
 
+
+/* --- drama: flatline, glitch, slam, thud, recovery --- */
+.hm-code, .hm-ecg { transition: color 0.6s, opacity 0.3s, transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.hs-dead .hm-ecg { opacity: 0; }
+.hs-flat { position: absolute; left: -40vw; width: 180vw; top: 47%; height: 120px; z-index: 0; opacity: 0; transition: opacity 0.2s; }
+.hs-flat path { fill: none; stroke: var(--fail); stroke-width: 3; }
+.hs-dead .hs-flat { opacity: 1; }
+.hs-reading .hm-code { animation: hs-glitch 0.35s steps(2) infinite;
+  text-shadow: 6px 6px 0 var(--text), -5px 0 0 color-mix(in srgb, var(--fix) 70%, transparent), 5px 0 0 color-mix(in srgb, var(--fail-hover) 70%, transparent); }
+@keyframes hs-glitch {
+  0% { transform: translate(0, 0) skewX(0); clip-path: inset(0 0 0 0); }
+  25% { transform: translate(-6px, 2px) skewX(-4deg); clip-path: inset(10% 0 55% 0); }
+  50% { transform: translate(5px, -3px) skewX(3deg); clip-path: inset(0 0 0 0); }
+  75% { transform: translate(-3px, 1px); clip-path: inset(60% 0 8% 0); }
+  100% { transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+}
+.hs-open .hm-code { transform: scale(1.06) rotate(-1.5deg); }
+.hs-done .hm-code { color: var(--fix); transform: scale(1.06) rotate(-1.5deg); }
+.hs-done .hm-ecg { opacity: 1; }
+.hs-done .hm-ecg path { stroke: var(--fix); animation-duration: 1.6s; }
+.hs-flash { position: absolute; left: -50vw; right: -50vw; top: -120px; bottom: -320px; mask-image: linear-gradient(#000 60%, transparent); background: var(--fail); opacity: 0; z-index: 8; pointer-events: none; }
+.hs-flash-on .hs-flash { animation: hs-flash 0.7s ease-out; }
+@keyframes hs-flash { 0% { opacity: 0.55; } 100% { opacity: 0; } }
+.hs-vig { position: absolute; left: -50vw; right: -50vw; top: -120px; bottom: -320px; mask-image: linear-gradient(#000 55%, transparent); z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.6s;
+  background: radial-gradient(ellipse 55% 60% at 50% 45%, transparent 55%, color-mix(in srgb, var(--text) 22%, transparent) 100%); }
+.hs-open .hs-vig { opacity: 1; }
+.hm-hero.hs-thud { animation: hs-thud 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes hs-thud { 0% { translate: 0 0; } 20% { translate: -7px 5px; } 45% { translate: 6px -4px; } 70% { translate: -3px 2px; } 100% { translate: 0 0; } }
+.hs-call { transform: translateY(-90px) rotate(calc(var(--r, 0deg) * 6)) scale(1.5); transition: opacity 0.2s, transform 0.55s cubic-bezier(0.25, 1.7, 0.45, 1); }
+.hs-call.on { box-shadow: 8px 8px 0 var(--text); }
+.hs-stamp { transform: translate(-50%, -50%) rotate(-24deg) scale(4); transition: transform 0.4s cubic-bezier(0.5, 0, 0.35, 1.6), opacity 0.12s; }
+.hs-stamp.on { transform: translate(-50%, -50%) rotate(-11deg) scale(1.05); }
+
+/* --- information: sources on callouts, a caption that narrates each step --- */
+.hs-src { display: block; margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--line); font-family: var(--hm-mono); font-size: 10px; color: var(--faint); }
+.hs-fix .hs-src { border-top-color: var(--fix-border); color: var(--fix-muted); margin-top: 2px; }
+.hs-hint { position: absolute; left: 0; right: 0; bottom: -46px; }
+.hs-caption {
+  position: absolute; left: 50%; bottom: -78px; width: min(760px, 94%); transform: translate(-50%, 12px); z-index: 6;
+  display: flex; align-items: center; gap: 14px; text-align: left; background: var(--text); color: var(--bg);
+  border-radius: 14px; padding: 12px 18px; box-shadow: 5px 5px 0 var(--fail); opacity: 0;
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.hs-caption.on { opacity: 1; transform: translate(-50%, 0); }
+.hs-step { display: flex; align-items: center; gap: 4px; flex: none; }
+.hs-step i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--bg) 30%, transparent); }
+.hs-step i.on { background: var(--fail); }
+.hs-step b { margin-left: 6px; font-family: var(--hm-mono); font-size: 12px; font-weight: 500; color: color-mix(in srgb, var(--bg) 70%, transparent); }
+.hs-say { font-size: 15px; line-height: 1.4; animation: hs-say 0.35s ease-out; }
+@keyframes hs-say { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { .hs-caption { flex-direction: column; align-items: flex-start; gap: 6px; bottom: -120px; } .hs-say { font-size: 14px; } }
 
 /* The callouts need room beside the code: narrower screens show one at a time, over the code. */
 @media (max-width: 1099px) {
