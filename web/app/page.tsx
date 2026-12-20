@@ -63,6 +63,11 @@ export default function Home() {
           </div>
 
 
+          {/* The scam check, the whole page's worth, right after the hero. */}
+          <div id="scam" className="hm-scam">
+            <ScamAct compact />
+          </div>
+
           <div className="hm-tiles">
             <Link href="#try" className="hm-tile">
               <div className="art" aria-hidden="true">
@@ -104,11 +109,6 @@ export default function Home() {
               <span>Free</span><span>Read-only</span><span>No wallet</span><span>Open source</span>
             </div>
           </section>
-
-          {/* The scam check, the whole page's worth, as the second act. */}
-          <div id="scam" className="hm-scam">
-            <ScamAct heading="h2" />
-          </div>
 
           <section className="hm-big" aria-label={`Tested on ${EVAL.cases} real mainnet transactions`}>
             <div className="hm-cell o">
