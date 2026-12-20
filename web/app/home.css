@@ -8,11 +8,6 @@
   --hm-shadow: color-mix(in srgb, var(--text) 22%, transparent);
   position: relative;
   overflow-x: clip;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position: -1px -1px;
 }
 .hm-wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; position: relative; }
 @media (min-width: 640px) { .hm-wrap { padding: 0 32px; } }

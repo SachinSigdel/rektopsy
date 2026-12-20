@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
+import BackToTop from "./components/back-to-top";
 import { THEME_SCRIPT } from "./components/theme-toggle";
 import "./globals.css";
 
@@ -61,7 +62,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        {children}
+        <BackToTop />
+      </body>
     </html>
   );
 }
