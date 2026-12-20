@@ -4,12 +4,12 @@ import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "./components/json-ld";
 import { SiteHeader, SiteNav, SiteFooter } from "./components/brand";
-import HomeStory from "./components/home-story";
+import HeroStory from "./components/hero-story";
 import SignatureForm from "./signature-form";
 import "./home.css";
 
 // Home page, redesigned 2026-12-19: few words, and the explaining is done by the
-// six-act story (components/home-story.tsx) and three looping tiles. Styles in home.css.
+// story played on top of the hero (components/hero-story.tsx) and three looping tiles. Styles in home.css.
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -47,6 +47,7 @@ export default function Home() {
 
       <main className="hm flex-1 pb-6">
         <div className="hm-wrap">
+          <div className="hm-pin">
           <section className="hm-hero">
             <svg className="hm-ecg" viewBox="0 0 2400 120" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 60 H700 L730 60 750 20 770 100 790 60 H1000 L1030 60 1050 10 1075 110 1095 60 H1300 L1330 60 1345 40 1360 60 H2400" />
@@ -59,13 +60,10 @@ export default function Home() {
             <div>
               <a href="#try" className="hm-cta">Run an autopsy</a>
             </div>
-            <span className="hm-sticker o hm-float s1" aria-hidden="true">127 log lines</span>
-            <span className="hm-sticker d hm-float s2" style={{ animationDelay: "-1.5s" }} aria-hidden="true">read-only ✓</span>
-            <span className="hm-sticker t hm-float s3" style={{ animationDelay: "-3s" }} aria-hidden="true">0 made-up numbers</span>
-            <span className="hm-sticker hm-float s4" style={{ animationDelay: "-2s" }} aria-hidden="true">free · no wallet</span>
+            <HeroStory />
           </section>
+          </div>
 
-          <HomeStory />
 
           <div className="hm-tiles">
             <Link href="#try" className="hm-tile">

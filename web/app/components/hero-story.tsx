@@ -1,0 +1,152 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type React from "react";
+
+// The autopsy of the reference transaction (real user, Jupiter slippage at 0.5%), told on
+// top of the hero. At rest (beat 0) the hero looks exactly as designed; the story adds
+// callouts around the giant "0x1771" and then clears away. Every value is from that tx:
+//   127 log lines                         tx block of the API response
+//   0x1771 = 6001 = SlippageToleranceExceeded   Jupiter's on-chain IDL
+//   0.5% -> 1% (50 -> 100 bps)             instructions[8] + fixes.py rule
+//   0.000019 SOL fee                       meta.fee (19000 lamports)
+
+const LOG = [
+  "JUP6Lk…aV4 invoke [1]", "log: Instruction: Route", "CAMMCz…WqK invoke [2]", "log: Instruction: SwapV2",
+  "Tokenz…uEb consumed 3710 of 1160055 compute units", "CAMMCz…WqK consumed 53956 of 1208034 compute units",
+  "JUP6Lk…aV4 consumed 106 of 1152041 compute units", "Tokenkeg…VQ5DA invoke [1]", "log: Instruction: SyncNative",
+  "ATokenGPvb…8knL invoke [1]", "log: CreateIdempotent", "JUP6Lk…aV4 consumed 184312 of 1335362 compute units",
+  "JUP6Lk…aV4 failed: custom program error: 0x1771",
+];
+
+// Scroll-driven: the hero is pinned inside a tall .hm-pin block, and how far you have
+// scrolled through it (0..1) picks the beat. Scrolling back up plays it backwards.
+// beat: 0 rest · 1 read · 2 decode · 3 cause · 4 fix · 5 funds · 6 check
+const STEPS = [0.04, 0.24, 0.38, 0.5, 0.62, 0.74]; // progress where beats 1..6 start
+
+type Pt = { x: number; y: number };
+type Wire = { from: Pt; to: Pt };
+
+function Tick({ show }: { show: boolean }) {
+  return <span className={`hs-tick ${show ? "on" : ""}`} aria-hidden="true">✓</span>;
+}
+
+export default function HeroStory() {
+  const box = useRef<HTMLDivElement>(null);
+  const [beat, setBeat] = useState(0);
+  const [count, setCount] = useState(127);
+  const [progress, setProgress] = useState(0);
+  const [wires, setWires] = useState<Record<string, Wire>>({});
+
+  useEffect(() => {
+    const pin = box.current!.closest<HTMLElement>(".hm-pin")!;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = pin.getBoundingClientRect();
+      const run = Math.max(1, r.height - innerHeight);
+      const p = Math.min(1, Math.max(0, -r.top / run));
+      const b = STEPS.filter((s) => p >= s).length;
+      // The sticker counts the log lines while they scroll past (beat 1).
+      const read = (p - STEPS[0]) / (STEPS[1] - STEPS[0]);
+      setProgress(p);
+      setBeat(b);
+      setCount(b === 1 ? Math.round(127 * Math.min(1, Math.max(0, read))) : 127);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+  }, []);
+
+  // Leader lines: from each callout's inner edge to a point on the giant code.
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const measure = () => {
+      const hero = el.getBoundingClientRect();
+      const code = el.parentElement!.querySelector(".hm-code")!.getBoundingClientRect();
+      const rel = (x: number, y: number) => ({ x: x - hero.left, y: y - hero.top });
+      const at = (k: string, side: "l" | "r") => {
+        const r = el.querySelector(`[data-c="${k}"]`)!.getBoundingClientRect();
+        return rel(side === "l" ? r.left : r.right, r.top + r.height / 2);
+      };
+      const w = code.width, h = code.height;
+      setWires({
+        decode: { from: at("decode", "l"), to: rel(code.left + w * 0.72, code.top + h * 0.22) },
+        cause: { from: at("cause", "r"), to: rel(code.left + w * 0.06, code.top + h * 0.45) },
+        fix: { from: at("fix", "l"), to: rel(code.left + w * 0.93, code.top + h * 0.62) },
+        funds: { from: at("funds", "r"), to: rel(code.left + w * 0.3, code.top + h * 0.9) },
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const on = (at: number) => beat >= at;
+  // "cur" marks the newest callout: phones show only that one.
+  const cls = (at: number) => (on(at) ? (beat === at ? "on cur" : "on") : "");
+  const read = Math.min(1, Math.max(0, (progress - STEPS[0]) / (STEPS[1] - STEPS[0])));
+
+  const path = (w?: Wire) => {
+    if (!w) return "";
+    const dx = (w.to.x - w.from.x) * 0.5;
+    return `M${w.from.x},${w.from.y} C${w.from.x + dx},${w.from.y} ${w.to.x - dx},${w.to.y} ${w.to.x},${w.to.y}`;
+  };
+
+  return (
+    <>
+      <div className="hs" ref={box} data-beat={beat} aria-hidden="true" style={{ "--read": read } as React.CSSProperties}>
+        {/* behind the code: the program log scrolls past */}
+        <div className={`hs-logs ${beat === 1 ? "on" : ""}`}>
+          <div className="col">{[...LOG, ...LOG].map((l, i) => <div key={i} className={l.includes("failed") ? "f" : ""}>{l}</div>)}</div>
+        </div>
+        <div className={`hs-scan ${beat === 1 ? "on" : ""}`} />
+
+        <svg className="hs-wires">
+          {(["decode", "cause", "fix", "funds"] as const).map((k, i) => (
+            <path key={k} d={path(wires[k])} className={cls([2, 3, 4, 5][i])}
+              style={{ stroke: k === "cause" || k === "decode" ? "var(--fail)" : "var(--fix)" }} pathLength={1} />
+          ))}
+        </svg>
+
+        <div className={`hs-call hs-decode ${cls(2)}`} data-c="decode">
+          <span className="hs-k">Jupiter error</span>
+          <span className="hs-chips"><b>0x1771</b>→<b>6001</b></span>
+          <span className="hs-name">SlippageToleranceExceeded</span>
+        </div>
+        <div className={`hs-call hs-cause ${cls(3)}`} data-c="cause">
+          <span className="hs-k">Cause of death</span>
+          <span className="hs-big">The price moved past your <span className="hs-n">0.5%<Tick show={on(6)} /></span></span>
+        </div>
+        <div className={`hs-call hs-fix ${cls(4)}`} data-c="fix">
+          <span className="hs-k">The fix</span>
+          <span className="hs-big">Raise slippage to <span className="hs-n">1%<Tick show={on(6)} /></span></span>
+          <span className="hs-slider"><i className="old" /><i className="knob" /><span>0.5%</span><span>1%</span></span>
+        </div>
+        <div className={`hs-call hs-funds ${cls(5)}`} data-c="funds">
+          <span className="hs-k">Funds</span>
+          <span className="hs-big">Safe. Only the <span className="hs-n">0.000019 SOL<Tick show={on(6)} /></span> fee</span>
+        </div>
+
+        <div className={`hs-stamp ${cls(6)}`}>Decoded</div>
+      </div>
+
+      <span className={`hm-sticker o hm-float s1 ${beat === 1 ? "hs-counting" : ""}`} aria-hidden="true">{count} log lines</span>
+      <span className="hm-sticker d hm-float s2" style={{ animationDelay: "-1.5s" }} aria-hidden="true">read-only ✓</span>
+      <span className={`hm-sticker t hm-float s3 ${on(6) ? "hs-boing" : ""}`} style={{ animationDelay: "-3s" }} aria-hidden="true">0 made-up numbers</span>
+      <span className="hm-sticker hm-float s4" style={{ animationDelay: "-2s" }} aria-hidden="true">free · no wallet</span>
+
+      <div className={`hs-hint ${progress > 0.02 ? "gone" : ""}`} aria-hidden="true">
+        Scroll to see the autopsy <span>↓</span>
+      </div>
+      <p className="hm-sr">
+        Example: a real Jupiter swap failed with error 0x1771. Rektopsy read its 127 program log lines and decoded
+        0x1771 as error 6001, SlippageToleranceExceeded. The price moved past the 0.5% slippage allowed; the fix is to
+        raise slippage to 1%; funds are safe, only the 0.000019 SOL fee was charged.
+      </p>
+    </>
+  );
+}
