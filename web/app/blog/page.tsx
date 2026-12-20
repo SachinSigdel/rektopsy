@@ -42,35 +42,43 @@ export default function BlogIndex() {
         }}
       />
       <SiteHeader active="blog" />
-      <main className="mx-auto flex w-full max-w-[960px] flex-1 flex-col gap-10 px-4 pt-14 pb-20 sm:px-12">
-        <div className="flex max-w-[720px] flex-col gap-5">
-          <span className="eyebrow">Blog</span>
-          <h1 className="m-0 font-serif text-[40px] leading-[1.06] font-normal tracking-[-0.5px] sm:text-[56px]">{TITLE}</h1>
-          <p className="m-0 text-[17px] leading-[1.6] text-text-2">
+      <main className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-14 px-4 pt-12 pb-20 sm:px-12">
+        <div className="flex flex-col gap-6">
+          <span className="pg-sticker">Blog</span>
+          <h1 className="pg-title">
+            Solana errors, fees and scams, <em>explained.</em>
+          </h1>
+          <p className="pg-lede">
             Answers to the questions people actually ask about failed Solana transactions and scams. Every claim links to
             its source.
           </p>
         </div>
-        <ul className="m-0 flex list-none flex-col p-0">
-          {posts.map((p) => (
-            <li key={p.slug} className="border-t border-line last:border-b">
-              <Link href={`/blog/${p.slug}`} className="group flex flex-col gap-5 py-6 no-underline sm:flex-row sm:items-center sm:gap-8">
-                <span className="flex min-w-0 flex-1 flex-col gap-2">
-                  <span className="eyebrow">
-                    {p.tag} · {readingMinutes(p)} min read
-                  </span>
-                  <span className="font-serif text-[26px] leading-[1.2] text-text group-hover:text-fail-hover">{p.title}</span>
-                  <span className="text-[15px] leading-[1.6] text-muted">{p.description}</span>
-                </span>
+        <ul className="m-0 grid list-none grid-cols-1 gap-7 p-0 md:grid-cols-2">
+          {posts.map((p, i) => (
+            <li key={p.slug} className={i === 0 ? "md:col-span-2" : ""}>
+              <Link
+                href={`/blog/${p.slug}`}
+                className={`pg-card flex h-full flex-col overflow-hidden ${i === 0 ? "md:flex-row" : ""}`}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element -- prebuilt PNG from /api/og/blog */}
                 <img
                   src={`/api/og/blog/${p.slug}`}
                   alt=""
                   width={1200}
                   height={630}
-                  loading="lazy"
-                  className="block aspect-[1200/630] h-auto w-full shrink-0 rounded-xl border border-line bg-surface transition-colors duration-150 group-hover:border-muted sm:w-[260px]"
+                  loading={i < 3 ? "eager" : "lazy"}
+                  className={`block aspect-[1200/630] h-auto w-full shrink-0 border-b-2 border-text bg-surface-2 object-cover ${
+                    i === 0 ? "md:w-[56%] md:border-r-2 md:border-b-0" : ""
+                  }`}
                 />
+                <span className="flex flex-1 flex-col gap-3 p-6">
+                  <span className="font-mono text-xs text-muted">
+                    <b className="font-medium text-fail-text">{p.tag}</b> · {readingMinutes(p)} min read
+                  </span>
+                  <span className={`font-serif leading-[1.12] ${i === 0 ? "text-[34px]" : "text-[27px]"}`}>{p.title}</span>
+                  <span className="text-[15px] leading-[1.55] text-muted">{p.description}</span>
+                  <span className="mt-auto pt-2 text-sm font-medium text-fail-text">Read →</span>
+                </span>
               </Link>
             </li>
           ))}

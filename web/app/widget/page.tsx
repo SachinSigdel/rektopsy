@@ -24,17 +24,14 @@ export default function WidgetPage() {
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader active="widget" />
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-14 pb-16 sm:px-12">
-        <div className="flex max-w-[720px] flex-col gap-5">
-          <div className="flex items-center">
-            <span className="eyebrow">For apps, wallets and explorers</span>
-          </div>
-          <h1 className="m-0 font-serif text-[40px] leading-[1.06] font-normal tracking-[-0.5px] sm:text-[56px]">
-            Explain failures
-            <br />
-            <span className="text-muted">inside your own app</span>
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-10 px-4 pt-12 pb-16 sm:px-12">
+        <div className="flex flex-col gap-6">
+          <span className="pg-sticker green">For apps, wallets and explorers</span>
+          <h1 className="pg-title">
+            Explain failures<br />
+            <em>inside your app.</em>
           </h1>
-          <p className="m-0 text-[17px] leading-[1.6] text-muted">
+          <p className="pg-lede">
             One script tag adds the Rektopsy widget to any page. Your users see why their transaction failed, the
             fix, and whether their funds are safe, without leaving your app. This is the real widget, calling the
             live API: try it, then copy the code.

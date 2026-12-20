@@ -104,14 +104,14 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <SiteHeader active="blog" />
       <main className="mx-auto flex w-full max-w-[1120px] flex-1 gap-14 px-4 pt-12 pb-20 sm:px-12">
         <article className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-8">
-          <nav aria-label="Breadcrumb" className="eyebrow">
-            <Link href="/blog" className="!text-muted no-underline hover:!text-text">
-              Blog
-            </Link>{" "}
-            / {post.tag}
+          <nav aria-label="Breadcrumb" className="flex items-center gap-3 font-mono text-xs text-muted">
+            <Link href="/blog" className="pg-sticker dark !text-bg">
+              ← Blog
+            </Link>
+            <span className="text-fail-text">{post.tag}</span>
           </nav>
           <header className="flex flex-col gap-4">
-            <h1 className="m-0 font-serif text-[36px] leading-[1.08] font-normal tracking-[-0.4px] sm:text-[48px]">
+            <h1 className="pg-title sm">
               {post.title}
             </h1>
             <p className="m-0 text-[18px] leading-[1.6] text-text-2">{post.description}</p>
@@ -126,7 +126,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
             alt={`${post.art.big}: ${post.art.caption}`}
             width={1200}
             height={630}
-            className="rise-in block aspect-[1200/630] h-auto w-full rounded-2xl border border-line bg-surface"
+            className="rise-in pg-card block aspect-[1200/630] h-auto w-full"
           />
 
           <Prose blocks={post.body} />

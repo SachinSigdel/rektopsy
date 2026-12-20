@@ -234,6 +234,22 @@ export default function DocsPage() {
             </div>
           </details>
 
+          <header className="flex flex-col gap-6 pb-12">
+            <span className="pg-sticker dark">API · widget · self-hosting</span>
+            <h1 className="pg-title sm">
+              Build with <em>Rektopsy.</em>
+            </h1>
+            <p className="pg-lede">
+              One free endpoint for autopsies, one for scam checks, and a script tag for your own app. No key, no account.
+            </p>
+            <nav aria-label="Jump to" className="flex flex-wrap gap-3">
+              <a href="#quickstart" className="pg-card px-4 py-2.5 text-sm font-medium">Quickstart →</a>
+              <a href="#post-autopsy" className="pg-card px-4 py-2.5 text-sm font-medium">POST /autopsy →</a>
+              <a href="#post-scam-check" className="pg-card px-4 py-2.5 text-sm font-medium">POST /scam-check →</a>
+              <a href="#widget" className="pg-card px-4 py-2.5 text-sm font-medium">Widget →</a>
+            </nav>
+          </header>
+
           <Section id="introduction" eyebrow="Getting started" title="Introduction">
             <P>
               Rektopsy explains why a Solana transaction failed. Send it a transaction signature and it
@@ -607,7 +623,7 @@ function Section({ id, eyebrow, title, children }: { id: string; eyebrow?: strin
   return (
     <section id={id} className="scroll-mt-24 border-b border-line pt-10 pb-10 first:pt-0 last:border-0">
       {eyebrow && <div className="eyebrow mb-3 !text-fail">{eyebrow}</div>}
-      <h2 className="m-0 font-serif text-[36px] leading-[1.1] font-normal">
+      <h2 className="m-0 font-serif text-[40px] leading-[1.05] font-normal">
         <a href={`#${id}`} className="!text-text no-underline">
           {title}
         </a>

@@ -144,7 +144,7 @@ function Result({ text, r }: { text: string; r: ScamCheck }) {
   return (
     <div className="flex flex-col gap-6 lg:flex-row" aria-live="polite">
       <div className="flex min-w-0 flex-col gap-5 lg:w-[752px] lg:shrink-0">
-        <section className="flex flex-col gap-[18px] rounded-[18px] border border-line bg-surface p-6 sm:p-8">
+        <section className="flex flex-col gap-[18px] pg-card p-6 sm:p-8">
           <div className="flex items-center justify-between gap-3">
             <span className="eyebrow">Verdict</span>
             <span className={`inline-flex h-[30px] items-center gap-2 rounded-lg border px-3 text-[13px] ${tone.pill}`}>
@@ -158,7 +158,7 @@ function Result({ text, r }: { text: string; r: ScamCheck }) {
         <div className="contents lg:hidden">{todo}</div>
 
         {ruleFlags.length > 0 && (
-          <section className="flex flex-col gap-4 rounded-[18px] border border-line bg-surface px-6 py-7 sm:px-8">
+          <section className="flex flex-col gap-4 pg-card px-6 py-7 sm:px-8">
             <span className="eyebrow">Red flags · {ruleFlags.length}</span>
             <ul className="m-0 flex list-none flex-col gap-4 p-0">
               {ruleFlags.map((f) => (
@@ -256,7 +256,7 @@ function Result({ text, r }: { text: string; r: ScamCheck }) {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3.5 rounded-[18px] border border-line bg-surface p-6">
+    <section className="flex flex-col gap-3.5 pg-card p-6">
       <span className="eyebrow">{title}</span>
       {children}
     </section>

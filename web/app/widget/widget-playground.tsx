@@ -103,7 +103,7 @@ export default function WidgetPlayground({ apiUrl, siteUrl }: { apiUrl: string; 
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
       <div className="flex min-w-0 flex-col gap-5 lg:w-[480px] lg:shrink-0">
-        <section className="flex flex-col gap-5 rounded-[18px] border border-line bg-surface p-6">
+        <section className="flex flex-col gap-5 pg-card p-6">
           <span className="eyebrow">Options</span>
 
           <div className="flex flex-col gap-2">
@@ -192,7 +192,7 @@ export default function WidgetPlayground({ apiUrl, siteUrl }: { apiUrl: string; 
           </label>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-[18px] border border-line bg-surface p-6">
+        <section className="flex flex-col gap-3 pg-card p-6">
           <div className="flex items-center justify-between">
             <span className="eyebrow">Events your app receives</span>
             {log.length > 0 && (
@@ -217,7 +217,7 @@ export default function WidgetPlayground({ apiUrl, siteUrl }: { apiUrl: string; 
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-5">
-        <section className="flex flex-col overflow-hidden rounded-[18px] border border-line bg-surface">
+        <section className="flex flex-col overflow-hidden pg-card">
           <div className="flex items-center gap-2 border-b border-line-2 px-4 py-2.5">
             <span className="size-2.5 rounded-full bg-line" />
             <span className="size-2.5 rounded-full bg-line" />
