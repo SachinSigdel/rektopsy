@@ -29,7 +29,7 @@
 @keyframes hm-bob { 50% { translate: 0 -8px; } }
 
 /* ===== hero: the error code is the headline ===== */
-.hm-hero { position: relative; padding: 36px 0 0; text-align: center; }
+.hm-hero { position: relative; padding: 22px 0 0; text-align: center; }
 .hm-hero h1, .hm-hero h2 { margin: 0; font-weight: 400; }
 .hm-pre, .hm-post { display: block; font-family: var(--hm-serif); font-size: clamp(34px, 5vw, 64px); line-height: 1; position: relative; z-index: 2; }
 .hm-code {
@@ -58,8 +58,8 @@
    The hero is pinned inside .hm-pin; scroll progress through it picks the beat.
    At rest nothing here is visible, so the hero looks exactly as designed. */
 .hm-pin { height: 420vh; position: relative; padding-bottom: 130px; }
-.hm-pin > .hm-hero { position: sticky; top: 72px; }
-@media (max-width: 899px) { .hm-pin { height: 360vh; padding-bottom: 210px; } .hm-pin > .hm-hero { top: 64px; } }
+.hm-pin > .hm-hero { position: sticky; top: 0; }
+@media (max-width: 899px) { .hm-pin { height: 360vh; padding-bottom: 210px; } .hm-pin > .hm-hero { top: 0; } .hm-hero { padding-top: 84px; } }
 .hs-hint { font-family: var(--hm-mono); font-size: 13px; color: var(--muted); transition: opacity 0.4s; position: relative; z-index: 3; }
 .hs-hint span { display: inline-block; margin-left: 4px; color: var(--fail); animation: hs-nudge 1.4s ease-in-out infinite; }
 .hs-hint.gone { opacity: 0; }
@@ -181,7 +181,7 @@
 .hs-step b { margin-left: 6px; font-family: var(--hm-mono); font-size: 12px; font-weight: 500; color: color-mix(in srgb, var(--bg) 70%, transparent); }
 .hs-say { font-size: 15.5px; line-height: 1.45; }
 @keyframes hs-say { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (max-width: 640px) { .hs-caption { top: 76px; right: 16px; } .hs-say { font-size: 14px; } }
+@media (max-width: 640px) { .hs-caption { top: auto; bottom: 84px; right: 16px; } .hs-say { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .hs-caption { animation: none; } }
 
 /* --- scam check hero (app/check/scam-story.tsx): same kit, scam story --- */

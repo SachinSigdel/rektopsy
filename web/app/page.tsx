@@ -42,7 +42,7 @@ export default function Home() {
           ],
         }}
       />
-      <SiteHeader active="home" />
+      <SiteHeader active="home" float />
 
       <main className="hm flex-1 pb-6">
         <div className="hm-wrap">

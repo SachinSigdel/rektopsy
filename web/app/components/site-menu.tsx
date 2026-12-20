@@ -119,7 +119,6 @@ export function SiteMenu({ active }: { active?: Section }) {
                 <div className="sm-foot">
                   <span>Elsewhere</span>
                   <a href="https://github.com/SachinSigdel/rektopsy">GitHub</a>
-                  <a href="/llms.txt">llms.txt</a>
                   <p>Free · read-only · no wallet connection, no signing, no keys.</p>
                 </div>
               </nav>
