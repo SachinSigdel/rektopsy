@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function CheckPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <SiteHeader active="check" />
+      <SiteHeader active="check" float />
       <main className="hm flex-1">
         <div className="hm-wrap">
           <ScamAct />

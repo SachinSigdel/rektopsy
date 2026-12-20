@@ -53,12 +53,12 @@ export default function BlogIndex() {
             its source.
           </p>
         </div>
-        <ul className="m-0 grid list-none grid-cols-1 gap-7 p-0 md:grid-cols-2">
+        <ul className="m-0 flex list-none flex-col gap-8 p-0">
           {posts.map((p, i) => (
-            <li key={p.slug} className={i === 0 ? "md:col-span-2" : ""}>
+            <li key={p.slug}>
               <Link
                 href={`/blog/${p.slug}`}
-                className={`pg-card flex h-full flex-col overflow-hidden ${i === 0 ? "md:flex-row" : ""}`}
+                className="pg-card flex h-full flex-col overflow-hidden md:flex-row"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- prebuilt PNG from /api/og/blog */}
                 <img
@@ -67,15 +67,13 @@ export default function BlogIndex() {
                   width={1200}
                   height={630}
                   loading={i < 3 ? "eager" : "lazy"}
-                  className={`block aspect-[1200/630] h-auto w-full shrink-0 border-b-2 border-text bg-surface-2 object-cover ${
-                    i === 0 ? "md:w-[56%] md:border-r-2 md:border-b-0" : ""
-                  }`}
+                  className="block aspect-[1200/630] h-auto w-full shrink-0 border-b-2 border-text bg-surface-2 object-cover md:w-[56%] md:border-r-2 md:border-b-0"
                 />
                 <span className="flex flex-1 flex-col gap-3 p-6">
                   <span className="font-mono text-xs text-muted">
                     <b className="font-medium text-fail-text">{p.tag}</b> · {readingMinutes(p)} min read
                   </span>
-                  <span className={`font-serif leading-[1.12] ${i === 0 ? "text-[34px]" : "text-[27px]"}`}>{p.title}</span>
+                  <span className="font-serif text-[30px] leading-[1.12] lg:text-[34px]">{p.title}</span>
                   <span className="text-[15px] leading-[1.55] text-muted">{p.description}</span>
                   <span className="mt-auto pt-2 text-sm font-medium text-fail-text">Read →</span>
                 </span>

@@ -132,7 +132,6 @@ export default function Home() {
             </p>
           </section>
 
-          <div className="hm-word" aria-hidden="true">Rekt<span>opsy</span></div>
         </div>
       </main>
       <SiteFooter />

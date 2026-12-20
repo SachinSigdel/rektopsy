@@ -243,3 +243,8 @@ details > summary::-webkit-details-marker { display: none; }
 a.pg-card { text-decoration: none; color: var(--text) !important; transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.25s; }
 a.pg-card:hover { transform: translate(-3px, -3px) rotate(-0.4deg); box-shadow: 8px 8px 0 var(--fail); }
 @media (prefers-reduced-motion: reduce) { a.pg-card, a.pg-card:hover { transition: none; transform: none; } }
+
+/* the footer's big wordmark: cut off at the bottom edge on purpose */
+.site-word { font-family: var(--font-serif), Georgia, serif; font-size: min(22vw, 320px); line-height: 0.8; letter-spacing: -0.05em; text-align: center; white-space: nowrap;
+  margin: 56px 0 -0.12em; user-select: none; }
+.site-word span { color: var(--fail); font-style: italic; }

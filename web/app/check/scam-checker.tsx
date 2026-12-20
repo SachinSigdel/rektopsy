@@ -57,48 +57,59 @@ export default function ScamChecker() {
 
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={onSubmit} className="flex max-w-[720px] flex-col gap-3">
-        <label htmlFor="msg" className="eyebrow">
-          Message or link
-        </label>
-        <textarea
-          id="msg"
-          value={text}
-          maxLength={MAX}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(text);
-          }}
-          placeholder="Paste the message you received"
-          rows={5}
-          className="min-h-[140px] resize-y rounded-xl border border-line bg-surface px-[18px] py-4 text-[15px] leading-[1.55] text-text outline-none placeholder:text-faint focus:border-muted"
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-[13px] text-faint">Try one:</span>
-            {EXAMPLES.map((ex) => (
-              <button
-                key={ex.label}
-                type="button"
-                onClick={() => {
-                  setText(ex.text);
-                  run(ex.text);
-                }}
-                className="h-8 rounded-lg border border-line bg-transparent px-3 font-mono text-xs text-muted hover:border-muted hover:text-text"
-              >
-                {ex.label}
-              </button>
-            ))}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <form onSubmit={onSubmit} className="flex min-w-0 flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="msg" className="text-[15px] font-medium">
+              Message, post or link
+            </label>
+            <span className="font-mono text-xs text-faint" aria-live="polite">
+              {text.length.toLocaleString("en-US")} / {MAX.toLocaleString("en-US")}
+            </span>
           </div>
-          <button
-            type="submit"
-            disabled={state.status === "loading"}
-            className="h-12 rounded-xl bg-fail px-7 text-[15px] font-medium text-fail-ink hover:bg-fail-hover disabled:opacity-60"
-          >
-            {state.status === "loading" ? "Checking…" : "Check message"}
-          </button>
-        </div>
-      </form>
+          <textarea
+            id="msg"
+            value={text}
+            maxLength={MAX}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(text);
+            }}
+            placeholder={"e.g. Hi, I'm from Phantom support. Your wallet was flagged…"}
+            rows={7}
+            className="min-h-[200px] resize-y rounded-2xl border-2 border-text bg-surface px-5 py-4 text-[15.5px] leading-[1.6] text-text shadow-[5px_5px_0_var(--text)] outline-none placeholder:text-faint focus:shadow-[5px_5px_0_var(--fail)]"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-[13px] text-muted">Try an example:</span>
+              {EXAMPLES.map((ex) => (
+                <button
+                  key={ex.label}
+                  type="button"
+                  onClick={() => {
+                    setText(ex.text);
+                    run(ex.text);
+                  }}
+                  className="h-8 cursor-pointer rounded-full border-[1.5px] border-text bg-surface px-3 font-mono text-xs text-text hover:bg-text hover:text-bg"
+                >
+                  {ex.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="submit"
+              disabled={state.status === "loading"}
+              className="h-12 cursor-pointer rounded-xl border-2 border-text bg-fail px-7 text-[15px] font-semibold text-fail-ink shadow-[4px_4px_0_var(--text)] hover:bg-fail-hover active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--text)] disabled:opacity-60"
+            >
+              {state.status === "loading" ? "Checking…" : "Check message"}
+            </button>
+          </div>
+          <p className="m-0 text-[13px] text-faint">
+            Tip: press <kbd className="font-mono">⌘ Enter</kbd> (or <kbd className="font-mono">Ctrl Enter</kbd>) to check.
+          </p>
+        </form>
+        <CheckList />
+      </div>
 
       {state.status === "error" && (
         <p role="alert" className="m-0 text-sm text-fail-text">
@@ -298,5 +309,47 @@ function Highlighted({ text, r }: { text: string; r: ScamCheck }) {
     <blockquote className="m-0 rounded-xl border border-line-2 bg-bg px-[18px] py-4 text-[15px] leading-[1.65] break-words whitespace-pre-wrap text-text-2">
       {parts}
     </blockquote>
+  );
+}
+
+// What the check looks for, next to the form. Each line is one of the rules in
+// rektopsy/scam.py, worded as the user would recognise it.
+const LOOKS_FOR = [
+  "Asks for your secret phrase or private key",
+  "Asks you to verify, sync or connect your wallet to claim",
+  "Claims to be support or the team, or offers help you didn't ask for",
+  "Says your wallet is in danger, or pushes you to hurry",
+  "Free tokens or an airdrop, with a site to visit",
+  "Promises guaranteed profits, or more crypto back if you send some",
+  "Links that imitate a real site, hide behind a shortener, or use look-alike letters",
+];
+
+function CheckList() {
+  return (
+    <aside className="flex flex-col gap-4">
+      <section className="pg-card flex flex-col gap-3 p-5">
+        <h3 className="m-0 font-serif text-[26px] leading-none font-normal">What we look for</h3>
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {LOOKS_FOR.map((x) => (
+            <li key={x} className="flex gap-2.5 text-[14px] leading-[1.5] text-text-2">
+              <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-fail" />
+              {x}
+            </li>
+          ))}
+        </ul>
+        <p className="m-0 border-t border-dashed border-line pt-3 text-[13px] leading-[1.5] text-muted">
+          Every link is also checked against MetaMask&rsquo;s, Phantom&rsquo;s and ScamSniffer&rsquo;s phishing lists,
+          about 458,000 domains.
+        </p>
+      </section>
+      <section className="theme-dark flex flex-col gap-2 rounded-2xl bg-bg p-5 text-text">
+        <h3 className="m-0 font-serif text-[22px] leading-none font-normal">Good to know</h3>
+        <p className="m-0 text-[13.5px] leading-[1.55] text-text-2">
+          We never call a message &ldquo;safe&rdquo;: the best answer is &ldquo;no red flags&rdquo;. Scammers change their
+          words, so when in doubt, don&rsquo;t click and don&rsquo;t sign. The verdict comes from fixed rules, not a
+          chatbot.
+        </p>
+      </section>
+    </aside>
   );
 }

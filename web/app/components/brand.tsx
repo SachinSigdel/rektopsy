@@ -23,32 +23,42 @@ export function SoonButton({ children, className = "" }: { children: ReactNode; 
   );
 }
 
-// Shared footer: the read-only promise, plus links to every page.
+// Shared footer: what Rektopsy is, links to every page, the read-only promise, and the
+// big wordmark (moved here from the home page so every page ends the same way).
 export function SiteFooter() {
-  const link = "!text-faint no-underline hover:!text-text";
+  const link = "text-[15px] !text-text-2 no-underline hover:!text-fail";
+  const head = "mb-1 font-mono text-xs text-faint";
   return (
-    <footer className="mt-auto flex flex-col gap-3 border-t border-line px-4 py-6 text-xs text-faint sm:flex-row sm:items-center sm:justify-between sm:px-12">
-      <span>Read-only: no wallet connection, no signing, no keys. We only read public data.</span>
-      <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-        <Link href="/" className={link}>
-          Autopsy
-        </Link>
-        <Link href="/check" className={link}>
-          Scam check
-        </Link>
-        <Link href="/widget" className={link}>
-          Widget
-        </Link>
-        <Link href="/blog" className={link}>
-          Blog
-        </Link>
-        <Link href="/docs" className={link}>
-          Docs
-        </Link>
-        <a href="https://github.com/SachinSigdel/rektopsy" className={link}>
-          GitHub
-        </a>
-      </nav>
+    <footer className="mt-auto overflow-hidden border-t-2 border-text px-4 pt-14 sm:px-12">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <div className="col-span-2 flex max-w-[380px] flex-col gap-4 md:col-span-1">
+          <p className="m-0 font-serif text-[30px] leading-[1.1]">
+            Your transaction died. <em className="text-fail">Here&rsquo;s the autopsy.</em>
+          </p>
+          <p className="m-0 text-sm leading-[1.6] text-muted">
+            Read-only: no wallet connection, no signing, no keys. We only read public data from Solana.
+          </p>
+        </div>
+        <nav aria-label="Tools" className="flex flex-col gap-2">
+          <span className={head}>Tools</span>
+          <Link href="/" className={link}>Autopsy</Link>
+          <Link href="/check" className={link}>Scam check</Link>
+          <Link href="/widget" className={link}>Embed</Link>
+        </nav>
+        <nav aria-label="Learn" className="flex flex-col gap-2">
+          <span className={head}>Learn</span>
+          <Link href="/blog" className={link}>Blog</Link>
+          <Link href="/docs" className={link}>Docs</Link>
+        </nav>
+        <nav aria-label="Project" className="flex flex-col gap-2">
+          <span className={head}>Project</span>
+          <a href="https://github.com/SachinSigdel/rektopsy" className={link}>GitHub</a>
+          <span className="text-[15px] text-text-2">Free &amp; open source</span>
+        </nav>
+      </div>
+      <div className="site-word" aria-hidden="true">
+        Rekt<span>opsy</span>
+      </div>
     </footer>
   );
 }

@@ -101,8 +101,10 @@ export default function WidgetPlayground({ apiUrl, siteUrl }: { apiUrl: string; 
     }`;
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row">
-      <div className="flex min-w-0 flex-col gap-5 lg:w-[480px] lg:shrink-0">
+    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      {/* options stay in view next to the preview while it grows */}
+      <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24 lg:w-[480px] lg:shrink-0">
         <section className="flex flex-col gap-5 pg-card p-6">
           <span className="eyebrow">Options</span>
 
@@ -233,10 +235,12 @@ export default function WidgetPlayground({ apiUrl, siteUrl }: { apiUrl: string; 
             <div ref={host} className="w-full max-w-[420px]" />
           </div>
         </section>
-        <div className="-my-5">
-          <CodeBlock lang="html" title="Copy into your page" code={snippet} />
-        </div>
       </div>
+    </div>
+    {/* the snippet runs the full width, so long signatures have room */}
+    <div className="-my-5">
+      <CodeBlock lang="html" title="Copy into your page" code={snippet} />
+    </div>
     </div>
   );
 }
