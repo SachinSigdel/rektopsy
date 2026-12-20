@@ -159,21 +159,30 @@
 /* --- information: sources on callouts, a caption that narrates each step --- */
 .hs-src { display: block; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); font-family: var(--hm-mono); font-size: 11.5px; color: var(--muted); }
 .hs-fix .hs-src { border-top-color: var(--fix-border); color: var(--fix-muted); margin-top: 2px; }
-.hs-hint { position: absolute; left: 0; right: 0; bottom: -46px; }
+/* docked to the screen (components/story-dock.tsx), outside .hm */
+.hs-dock { --hm-mono: var(--font-plex-mono), ui-monospace, monospace; position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.hs-dock .hs-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); white-space: nowrap; background: color-mix(in srgb, var(--bg) 85%, transparent); border-radius: 999px; padding: 6px 14px; }
+.hs-dock .hs-hint.gone { opacity: 0; }
+/* a message that slides in at the top right, stays a while, then fades away */
 .hs-caption {
-  position: absolute; left: 50%; bottom: -78px; width: min(760px, 94%); transform: translate(-50%, 12px); z-index: 6;
-  display: flex; align-items: center; gap: 14px; text-align: left; background: var(--text); color: var(--bg);
-  border-radius: 14px; padding: 12px 18px; box-shadow: 5px 5px 0 var(--fail); opacity: 0;
-  transition: opacity 0.3s, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+  position: absolute; top: 92px; right: 24px; width: min(380px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: 8px; text-align: left; background: var(--text); color: var(--bg);
+  border-radius: 14px; padding: 14px 18px; box-shadow: 5px 5px 0 var(--fail);
+  animation: hs-toast 5.5s ease forwards;
 }
-.hs-caption.on { opacity: 1; transform: translate(-50%, 0); }
+@keyframes hs-toast {
+  0% { opacity: 0; transform: translateX(40px); }
+  7%, 82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(40px); }
+}
 .hs-step { display: flex; align-items: center; gap: 4px; flex: none; }
 .hs-step i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--bg) 30%, transparent); }
 .hs-step i.on { background: var(--fail); }
 .hs-step b { margin-left: 6px; font-family: var(--hm-mono); font-size: 12px; font-weight: 500; color: color-mix(in srgb, var(--bg) 70%, transparent); }
-.hs-say { font-size: 17px; line-height: 1.4; animation: hs-say 0.35s ease-out; }
+.hs-say { font-size: 15.5px; line-height: 1.45; }
 @keyframes hs-say { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (max-width: 640px) { .hs-caption { flex-direction: column; align-items: flex-start; gap: 6px; bottom: -120px; } .hs-say { font-size: 14px; } }
+@media (max-width: 640px) { .hs-caption { top: 76px; right: 16px; } .hs-say { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .hs-caption { animation: none; } }
 
 /* --- scam check hero (app/check/scam-story.tsx): same kit, scam story --- */
 .hm-code.ss-code { font-size: clamp(64px, 15.5vw, 236px); line-height: 0.95; margin: 18px 0 8px; position: relative; display: inline-block; }
@@ -274,7 +283,8 @@
 /* ===== try yours ===== */
 /* hero: the one-line promise and the signature form, where the button was */
 .hm-lede { max-width: 620px; margin: 22px auto 0; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.5; color: var(--text-2); position: relative; z-index: 3; }
-.hm-analyze { max-width: 680px; margin: 18px auto 0; text-align: left; position: relative; z-index: 3; scroll-margin-top: 120px; }
+.hm-analyze { max-width: 760px; margin: 40px auto 0; text-align: center; scroll-margin-top: 110px; }
+.hm-analyze form { text-align: left; }
 .hm-analyze input { border: 2px solid var(--text) !important; box-shadow: 4px 4px 0 var(--text); background: var(--surface) !important; }
 .hm-analyze button[type="submit"] { border: 2px solid var(--text); box-shadow: 4px 4px 0 var(--text); font-weight: 600; }
 .hm-analyze form { margin-top: 0; }
@@ -283,12 +293,76 @@
 .hm-h2 { font-family: var(--hm-serif); font-weight: 400; font-size: clamp(52px, 8vw, 96px); line-height: 1; margin: 0 0 30px; }
 .hm-h2 em { color: var(--fail); }
 .hm-how { margin-top: 120px; }
-.hm-how ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: 1fr; counter-reset: s; }
-@media (min-width: 760px) { .hm-how ol { grid-template-columns: repeat(5, 1fr); } }
-.hm-how li { counter-increment: s; border: 2px solid var(--text); border-radius: 16px; padding: 16px; background: var(--surface); box-shadow: 5px 5px 0 var(--text); }
-.hm-how li::before { content: counter(s); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: var(--bg); font-family: var(--hm-mono); font-size: 13px; font-weight: 600; }
-.hm-how b { display: block; margin-top: 12px; font-family: var(--hm-serif); font-weight: 400; font-size: 28px; line-height: 1; }
-.hm-how span { display: block; margin-top: 8px; font-size: 14.5px; line-height: 1.5; color: var(--text-2); }
+/* a timeline: a line down the middle that fills as you scroll, cards alternating left and
+   right; each card swings in when the line reaches it (components/how-it-works.tsx) */
+.hw { --p: 0; position: relative; list-style: none; margin: 0 auto; padding: 0; max-width: 1000px; display: flex; flex-direction: column; gap: 28px; counter-reset: s; }
+.hw-line { position: absolute; top: 0; bottom: 0; left: 15px; width: 4px; border-radius: 2px; background: var(--line); }
+.hw-line::after { content: ""; position: absolute; inset: 0; border-radius: 2px; background: var(--fix); transform: scaleY(var(--p)); transform-origin: top; }
+.hw li { position: relative; counter-increment: s; margin-left: 52px; border: 2px solid var(--text); border-radius: 16px; padding: 18px; background: var(--surface); box-shadow: 5px 5px 0 var(--text);
+  opacity: 0.3; transform: translateX(30px); transition: opacity 0.6s, transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.6s; }
+.hw li.on { opacity: 1; transform: none; box-shadow: 6px 6px 0 var(--fix); }
+/* the number sits on the line */
+.hw li::before { content: counter(s); position: absolute; left: -54px; top: 18px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--bg); border: 3px solid var(--line); color: var(--muted); font-family: var(--hm-mono); font-size: 14px; font-weight: 600; transition: background 0.4s, color 0.4s, border-color 0.4s; }
+.hw li.on::before { background: var(--fix); border-color: var(--fix); color: var(--fix-ink); }
+.hw li:not(.on) .hw-art * { animation-play-state: paused; }
+.hw li > b { display: block; margin-top: 12px; font-family: var(--hm-serif); font-weight: 400; font-size: 32px; line-height: 1; }
+.hw li > span { display: block; margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+@media (min-width: 760px) {
+  .hw { gap: 0; }
+  .hw-line { left: 50%; margin-left: -2px; }
+  .hw li { width: calc(50% - 56px); margin: 0; }
+  .hw li + li { margin-top: -40px; }
+  .hw li:nth-child(even) { align-self: flex-start; transform: translateX(-40px) rotate(-1.5deg); }
+  .hw li:nth-child(odd) { align-self: flex-end; transform: translateX(40px) rotate(1.5deg); }
+  .hw li.on { transform: none; }
+  .hw li:nth-child(even)::before { left: auto; right: -75px; }
+  .hw li:nth-child(odd)::before { left: -75px; }
+}
+.hw-art { height: 64px; margin-top: 12px; border-radius: 10px; background: var(--surface-2); position: relative; overflow: hidden; display: grid; place-items: center; font-family: var(--hm-mono); font-size: 12px; }
+/* 1 fetch: signature drops into a block */
+.hw-fetch { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.hw-fetch .sig { font-size: 10.5px; color: var(--muted); }
+.hw-fetch .arrow { color: var(--fix); animation: hw-drop 2.6s infinite; line-height: 1; }
+.hw-fetch .blocks { display: flex; gap: 4px; }
+.hw-fetch .blocks i { width: 14px; height: 10px; border-radius: 3px; background: var(--line); }
+.hw-fetch .blocks i.hit { animation: hw-hit 2.6s infinite; }
+@keyframes hw-drop { 0% { transform: translateY(-4px); opacity: 0; } 30%, 60% { transform: translateY(2px); opacity: 1; } 100% { opacity: 0; } }
+@keyframes hw-hit { 0%, 45% { background: var(--line); } 55%, 90% { background: var(--fix); } 100% { background: var(--line); } }
+/* 2 examine: log lines with a scan, the failing one turns red */
+.hw-logs { position: absolute; inset: 10px 14px; display: flex; flex-direction: column; gap: 5px; }
+.hw-logs i { height: 4px; border-radius: 2px; background: var(--line); }
+.hw-logs i.bad { animation: hw-bad 2.6s infinite; }
+.hw-logs .scan { position: absolute; left: -14px; right: -14px; height: 14px; background: linear-gradient(transparent, color-mix(in srgb, var(--fix) 30%, transparent), transparent); animation: hw-scan 2.6s infinite linear; }
+@keyframes hw-scan { 0% { top: -14px; } 70%, 100% { top: 100%; } }
+@keyframes hw-bad { 0%, 40% { background: var(--line); } 50%, 100% { background: var(--fail); } }
+/* 3 decode: hex flips to the error number */
+.hw-decode { display: flex; align-items: center; gap: 6px; }
+.hw-decode b { font-weight: 600; border: 1.5px solid var(--text); border-radius: 6px; padding: 2px 7px; background: var(--fail-bg); color: var(--fail-text); }
+.hw-decode span { color: var(--muted); }
+.hw-decode .out { background: var(--fail); color: var(--fail-ink); animation: hw-pop 2.6s infinite; }
+@keyframes hw-pop { 0%, 35% { transform: scale(0); } 45% { transform: scale(1.2); } 55%, 100% { transform: scale(1); } }
+/* 4 explain: a sentence types itself */
+.hw-type { padding: 0 10px; }
+.hw-type span { display: inline-block; font-family: var(--hm-serif); font-size: 16px; white-space: nowrap; overflow: hidden; border-right: 2px solid var(--text); width: 0; max-width: 100%; animation: hw-type 2.6s steps(32) infinite; }
+@keyframes hw-type { 0% { width: 0; } 65%, 100% { width: 100%; } }
+/* 5 fix: the slider moves from 0.5% to 1% */
+.hw-fix { width: 78%; }
+.hw-fix .track { position: relative; display: block; height: 3px; background: var(--fix-border); }
+.hw-fix .knob { position: absolute; top: -6px; left: 25%; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; border: 3px solid var(--fix); background: var(--surface); animation: hw-slide 2.6s infinite cubic-bezier(0.5, 0, 0.2, 1); }
+.hw-fix .labels { display: flex; justify-content: space-between; padding: 10px 16% 0 18%; font-size: 10.5px; color: var(--muted); }
+@keyframes hw-slide { 0%, 15% { left: 25%; } 65%, 100% { left: 50%; } }
+@media (prefers-reduced-motion: reduce) {
+  .hw li, .hw li::before { transition: none !important; }
+  .hw li, .hw li:nth-child(n) { opacity: 1; transform: none; }
+  .hw li::before { background: var(--fix); border-color: var(--fix); color: var(--fix-ink); }
+  .hw-line::after { transform: none; }
+  .hw-art *, .hw-art *::after { animation: none !important; }
+  .hw-type span { width: 100%; }
+  .hw-fix .knob { left: 50%; }
+  .hw-decode .out { transform: none; }
+}
+
 .hm-trust { margin-top: 120px; scroll-margin-top: 100px; }
 .hm-trust-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
 @media (min-width: 760px) { .hm-trust-grid { grid-template-columns: repeat(4, 1fr); } }

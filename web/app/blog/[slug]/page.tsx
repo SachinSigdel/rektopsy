@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { POSTS, formatDate, getPost, readingMinutes } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
-import { SiteFooter, SiteHeader, SiteNav } from "../../components/brand";
+import { SiteFooter, SiteHeader} from "../../components/brand";
 import { JsonLd } from "../../components/json-ld";
 import { Prose, slugify } from "../prose";
 
@@ -101,9 +101,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           ],
         }}
       />
-      <SiteHeader>
-        <SiteNav active="blog" />
-      </SiteHeader>
+      <SiteHeader active="blog" />
       <main className="mx-auto flex w-full max-w-[1120px] flex-1 gap-14 px-4 pt-12 pb-20 sm:px-12">
         <article className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-8">
           <nav aria-label="Breadcrumb" className="eyebrow">

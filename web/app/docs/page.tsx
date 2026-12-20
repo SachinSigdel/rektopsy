@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { API_URL } from "@/lib/api";
 import CodeBlock from "../components/code-block";
-import { SiteHeader, SiteNav, SiteFooter } from "../components/brand";
+import { SiteHeader, SiteFooter } from "../components/brand";
 import DocsNav, { type NavGroup } from "./docs-nav";
 
 export const metadata = {
@@ -217,9 +217,7 @@ cd web && cp .env.example .env.local && pnpm install && pnpm dev`;
 export default function DocsPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <SiteHeader>
-        <SiteNav active="docs" />
-      </SiteHeader>
+      <SiteHeader active="docs" />
 
       <div className="mx-auto flex w-full max-w-[1280px] flex-1 gap-12 px-4 sm:px-12">
         <aside className="hidden w-[220px] shrink-0 lg:block">

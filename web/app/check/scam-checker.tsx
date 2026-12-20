@@ -112,7 +112,7 @@ export default function ScamChecker() {
 
 const TONE = {
   likely_scam: { label: "Likely scam", pill: "border-fail-border bg-fail-bg text-fail-text", dot: "bg-fail" },
-  suspicious: { label: "Suspicious", pill: "border-fail-border bg-fail-step-bg text-fail-text", dot: "bg-fail" },
+  suspicious: { label: "Suspicious", pill: "border-warn-border bg-warn-bg text-warn-text", dot: "bg-warn" },
   no_red_flags: { label: "No red flags", pill: "border-line bg-surface-2 text-muted", dot: "bg-muted" },
 } as const;
 
@@ -127,6 +127,20 @@ const LINK_LABEL = {
 function Result({ text, r }: { text: string; r: ScamCheck }) {
   const tone = TONE[r.verdict];
   const ruleFlags = r.red_flags.filter((f) => f.rule !== "model");
+  // What to do: right after the verdict on phones, in the side column on wide screens.
+  const todo = (
+    <section className="flex flex-col gap-3.5 rounded-[18px] border border-fix-border bg-fix-bg p-6">
+      <span className="eyebrow !text-fix-text">What to do</span>
+      <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+        {r.advice.map((a) => (
+          <li key={a} className="flex gap-2.5 text-[14.5px] leading-[1.55] text-fix-body">
+            <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-fix" />
+            {a}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
   return (
     <div className="flex flex-col gap-6 lg:flex-row" aria-live="polite">
       <div className="flex min-w-0 flex-col gap-5 lg:w-[752px] lg:shrink-0">
@@ -141,6 +155,7 @@ function Result({ text, r }: { text: string; r: ScamCheck }) {
           <h2 className="m-0 font-serif text-[32px] leading-[1.14] font-normal sm:text-[40px]">{r.headline}</h2>
           <Highlighted text={text} r={r} />
         </section>
+        <div className="contents lg:hidden">{todo}</div>
 
         {ruleFlags.length > 0 && (
           <section className="flex flex-col gap-4 rounded-[18px] border border-line bg-surface px-6 py-7 sm:px-8">
@@ -149,11 +164,20 @@ function Result({ text, r }: { text: string; r: ScamCheck }) {
               {ruleFlags.map((f) => (
                 <li key={f.rule} className="flex gap-3">
                   <span
-                    className={`mt-[7px] size-2 shrink-0 rounded-full ${f.severity === "high" ? "bg-fail" : "border border-fail"}`}
+                    className={`mt-[7px] size-2 shrink-0 rounded-full ${f.severity === "high" ? "bg-fail" : "bg-warn"}`}
                     title={f.severity === "high" ? "serious" : "warning sign"}
                   />
                   <div className="flex min-w-0 flex-col gap-1.5">
-                    <span className="text-[15px] font-medium">{f.title}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-[15px] font-medium">
+                      {f.title}
+                      <span
+                        className={`rounded-full border px-2 py-px font-mono text-[11px] font-normal ${
+                          f.severity === "high" ? "border-fail-border bg-fail-bg text-fail-text" : "border-warn-border bg-warn-bg text-warn-text"
+                        }`}
+                      >
+                        {f.severity === "high" ? "high risk" : "warning"}
+                      </span>
+                    </span>
                     <span className="text-sm leading-[1.55] text-muted">{f.why}</span>
                     {f.quote && (
                       <q className="border-l-2 border-fail-border pl-3 font-mono text-[12.5px] leading-[1.6] break-words text-fail-detail">
@@ -169,17 +193,7 @@ function Result({ text, r }: { text: string; r: ScamCheck }) {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-5">
-        <section className="flex flex-col gap-3.5 rounded-[18px] border border-fix-border bg-fix-bg p-6">
-          <span className="eyebrow !text-fix-text">What to do</span>
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-            {r.advice.map((a) => (
-              <li key={a} className="flex gap-2.5 text-[14.5px] leading-[1.55] text-fix-body">
-                <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-fix" />
-                {a}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className="hidden lg:contents">{todo}</div>
 
         {r.links.length > 0 && (
           <Panel title={`Links · ${r.links.length}`}>

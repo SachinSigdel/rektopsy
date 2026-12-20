@@ -38,7 +38,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={theme ? `Switch to ${next} mode` : "Switch colour theme"}
       title={theme ? `Switch to ${next} mode` : undefined}
-      className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-surface-2 text-muted transition-colors hover:text-text"
+      className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-text text-bg transition-transform hover:scale-[1.06]"
     >
       {/* Before hydration the theme is unknown on the server: render both icons, CSS shows one. */}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"

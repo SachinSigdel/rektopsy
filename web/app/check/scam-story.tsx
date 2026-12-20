@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type React from "react";
+import StoryDock from "@/app/components/story-dock";
 
 // The scam check's hero story, told as you scroll (same mechanics as the home hero):
 // how a fake airdrop gets you, then how the check catches it. The flags, their wording
@@ -33,6 +34,8 @@ type Wire = { from: Pt; to: Pt };
 export default function ScamStory() {
   const box = useRef<HTMLDivElement>(null);
   const [beat, setBeat] = useState(0);
+  // Is the story on screen? Then its caption is docked to the bottom of the viewport.
+  const [inView, setInView] = useState(false);
   const [wires, setWires] = useState<Record<string, Wire>>({});
   const last = useRef(0);
 
@@ -42,6 +45,7 @@ export default function ScamStory() {
     const update = () => {
       raf = 0;
       const r = pin.getBoundingClientRect();
+      setInView(r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.75);
       const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
       setBeat(STEPS.filter((s) => p >= s).length);
     };
@@ -163,16 +167,7 @@ export default function ScamStory() {
       <span className="hm-sticker t hm-float s3" style={{ animationDelay: "-3s" }} aria-hidden="true">never says &ldquo;safe&rdquo;</span>
       <span className="hm-sticker hm-float s4" style={{ animationDelay: "-2s" }} aria-hidden="true">free · nothing stored</span>
 
-      <div className={`hs-hint ${beat > 0 ? "gone" : ""}`} aria-hidden="true">
-        Scroll to see the trap <span>↓</span>
-      </div>
-      <div className={`hs-caption ${beat > 0 ? "on" : ""}`} aria-hidden="true">
-        <span className="hs-step">
-          {Array.from({ length: 6 }, (_, i) => <i key={i} className={i < beat ? "on" : ""} />)}
-          <b>{Math.max(beat, 1)}/6</b>
-        </span>
-        <span key={beat} className="hs-say">{CAPTIONS[beat]}</span>
-      </div>
+      <StoryDock inView={inView} beat={beat} hint="Scroll to see the trap" captions={CAPTIONS} />
       <p className="hm-sr">
         Example: a reply says you are eligible for a JUP airdrop and asks you to connect your wallet at jup1ter.ag
         within an hour. Clicking leads to a copy of Jupiter that asks you to sign, and the signature hands over your

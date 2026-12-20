@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { API_URL } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
-import { SiteFooter, SiteHeader, SiteNav } from "../components/brand";
+import { SiteFooter, SiteHeader} from "../components/brand";
 import WidgetPlayground from "./widget-playground";
 
 const DESCRIPTION =
@@ -23,9 +23,7 @@ export const metadata: Metadata = {
 export default function WidgetPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <SiteHeader>
-        <SiteNav active="widget" />
-      </SiteHeader>
+      <SiteHeader active="widget" />
       <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-14 pb-16 sm:px-12">
         <div className="flex max-w-[720px] flex-col gap-5">
           <div className="flex items-center">

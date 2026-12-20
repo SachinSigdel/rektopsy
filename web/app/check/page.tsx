@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SiteFooter, SiteHeader, SiteNav } from "../components/brand";
+import { SiteFooter, SiteHeader} from "../components/brand";
 import ScamAct from "./scam-act";
 import "../home.css";
 
@@ -21,9 +21,7 @@ export const metadata: Metadata = {
 export default function CheckPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <SiteHeader>
-        <SiteNav active="check" />
-      </SiteHeader>
+      <SiteHeader active="check" />
       <main className="hm flex-1">
         <div className="hm-wrap">
           <ScamAct />

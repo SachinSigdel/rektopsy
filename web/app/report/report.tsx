@@ -31,12 +31,6 @@ export default function Report() {
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader>
-        <Link href="/check" className="hidden text-sm !text-muted no-underline hover:!text-text md:inline">
-          Scam check
-        </Link>
-        <Link href="/docs" className="hidden text-sm !text-muted no-underline hover:!text-text md:inline">
-          Docs
-        </Link>
         {state.status === "done" && <ShareButton />}
         <Link
           href="/"

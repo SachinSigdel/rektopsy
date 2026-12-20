@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Pulse } from "./pulse";
 import { ThemeToggle } from "./theme-toggle";
+import { SiteMenu, type Section } from "./site-menu";
 
 // Sticky header. At the top it blends into the page; once the page scrolls it
 // fades in a blurred background, border and shadow.
 // Its height never changes, so nothing below it jumps.
-export function SiteHeader({ children }: { children?: ReactNode }) {
+export function SiteHeader({ children, active }: { children?: ReactNode; active?: Section }) {
   const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
@@ -43,9 +44,12 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
         </span>
         <span className="font-serif text-[23px] tracking-[0.2px]">Rektopsy</span>
       </Link>
-      <div className="flex flex-wrap items-center gap-3 sm:gap-8">
+      <div className="flex flex-wrap items-center gap-3 sm:gap-5">
         {children}
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <SiteMenu active={active} />
+        </div>
       </div>
     </header>
   );

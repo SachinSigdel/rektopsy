@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "./components/json-ld";
-import { SiteHeader, SiteNav, SiteFooter } from "./components/brand";
+import { SiteHeader, SiteFooter } from "./components/brand";
 import HeroStory from "./components/hero-story";
+import HowItWorks from "./components/how-it-works";
 import SignatureForm from "./signature-form";
 import "./home.css";
 
@@ -41,9 +42,7 @@ export default function Home() {
           ],
         }}
       />
-      <SiteHeader>
-        <SiteNav />
-      </SiteHeader>
+      <SiteHeader active="home" />
 
       <main className="hm flex-1 pb-6">
         <div className="hm-wrap">
@@ -57,12 +56,15 @@ export default function Home() {
             <p className="hm-lede">
               Understand why your Solana transaction failed, what happened to your funds, and how to fix it.
             </p>
-            <div id="analyze" className="hm-analyze">
-              <SignatureForm compact />
-            </div>
+            <a href="#analyze" className="hm-cta">Run an autopsy</a>
             <HeroStory />
           </section>
           </div>
+
+          <section id="analyze" className="hm-analyze">
+            <h2 className="hm-h2">Try <em>yours.</em></h2>
+            <SignatureForm compact />
+          </section>
 
 
           <div className="hm-tiles">
@@ -100,13 +102,7 @@ export default function Home() {
 
           <section className="hm-how" aria-labelledby="how-h">
             <h2 id="how-h" className="hm-h2">How it <em>works.</em></h2>
-            <ol>
-              <li><b>Fetch</b><span>We read the transaction from Solana&apos;s public record.</span></li>
-              <li><b>Examine</b><span>We go through its instructions and program logs, step by step.</span></li>
-              <li><b>Decode</b><span>We match the error code to the program&apos;s own published error list.</span></li>
-              <li><b>Explain</b><span>An AI turns those facts into plain sentences. A check rejects any number it wasn&apos;t given.</span></li>
-              <li><b>Fix</b><span>Fix values come from fixed rules in code, and we say when a fix is untested.</span></li>
-            </ol>
+            <HowItWorks />
           </section>
 
           <section id="pricing" className="hm-trust" aria-labelledby="trust-h">

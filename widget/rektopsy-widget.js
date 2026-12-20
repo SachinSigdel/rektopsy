@@ -55,9 +55,9 @@
     :host { display: block; max-width: 440px; color-scheme: dark;
       --bg: #0b0c0e; --surface: #141619; --surface-2: #1b1e22; --line: #262a2f; --line-2: #1f2329;
       --text: #edeae3; --text-2: #c9c5bb; --muted: #9a968c; --faint: #6f6c65; --log: #7e7b73;
-      --fail: #e8703a; --fail-hover: #f28b59; --fail-text: #f0906b;
-      --fix: #4fb3a0; --fix-text: #7fc9ba; --fix-body: #d6dedb; --fix-muted: #7e948f; --fix-ink: #062421;
-      --fix-bg: #10181a; --fix-border: #234641;
+      --fail: #ef4444; --fail-hover: #f87171; --fail-text: #f87171;
+      --fix: #22c55e; --fix-text: #4ade80; --fix-body: #d6e2d9; --fix-muted: #7f9886; --fix-ink: #04210f;
+      --fix-bg: #0f1a13; --fix-border: #1f4a2e;
       --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
       font: 14px/1.55 var(--sans); }

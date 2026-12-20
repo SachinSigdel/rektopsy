@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { POSTS, formatDate, readingMinutes } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
-import { SiteFooter, SiteHeader, SiteNav } from "../components/brand";
+import { SiteFooter, SiteHeader} from "../components/brand";
 import { JsonLd } from "../components/json-ld";
 
 const TITLE = "Solana transaction errors, fees and scams, explained";
@@ -41,9 +41,7 @@ export default function BlogIndex() {
           })),
         }}
       />
-      <SiteHeader>
-        <SiteNav active="blog" />
-      </SiteHeader>
+      <SiteHeader active="blog" />
       <main className="mx-auto flex w-full max-w-[960px] flex-1 flex-col gap-10 px-4 pt-14 pb-20 sm:px-12">
         <div className="flex max-w-[720px] flex-col gap-5">
           <span className="eyebrow">Blog</span>

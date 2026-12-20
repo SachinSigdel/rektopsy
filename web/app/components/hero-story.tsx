@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type React from "react";
+import StoryDock from "@/app/components/story-dock";
 
 // The autopsy of the reference transaction (real user, Jupiter slippage at 0.5%), told on
 // top of the hero. At rest (beat 0) the hero is the plain design; the story adds callouts
@@ -47,6 +48,8 @@ function Tick({ show }: { show: boolean }) {
 export default function HeroStory() {
   const box = useRef<HTMLDivElement>(null);
   const [beat, setBeat] = useState(0);
+  // Is the story on screen? Then its caption is docked to the bottom of the viewport.
+  const [inView, setInView] = useState(false);
   const [count, setCount] = useState(LOG_LINES);
   const [progress, setProgress] = useState(0);
   const [wires, setWires] = useState<Record<string, Wire>>({});
@@ -57,6 +60,7 @@ export default function HeroStory() {
     const update = () => {
       raf = 0;
       const r = pin.getBoundingClientRect();
+      setInView(r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.75);
       const run = Math.max(1, r.height - innerHeight);
       const p = Math.min(1, Math.max(0, -r.top / run));
       const b = STEPS.filter((s) => p >= s).length;
@@ -178,16 +182,7 @@ export default function HeroStory() {
       <span className={`hm-sticker t hm-float s3 ${on(6) ? "hs-boing" : ""}`} style={{ animationDelay: "-3s" }} aria-hidden="true">0 made-up numbers</span>
       <span className="hm-sticker hm-float s4" style={{ animationDelay: "-2s" }} aria-hidden="true">free · no wallet</span>
 
-      <div className={`hs-hint ${beat > 0 ? "gone" : ""}`} aria-hidden="true">
-        Scroll to see the autopsy <span>↓</span>
-      </div>
-      <div className={`hs-caption ${beat > 0 ? "on" : ""}`} aria-hidden="true">
-        <span className="hs-step">
-          {Array.from({ length: 6 }, (_, i) => <i key={i} className={i < beat ? "on" : ""} />)}
-          <b>{Math.max(beat, 1)}/6</b>
-        </span>
-        <span key={beat} className="hs-say">{CAPTIONS[beat]}</span>
-      </div>
+      <StoryDock inView={inView} beat={beat} hint="Scroll to see the autopsy" captions={CAPTIONS} />
       <p className="hm-sr">
         Example: a real Jupiter swap failed with error 0x1771. Rektopsy read its 127 program log lines and decoded
         0x1771 as Jupiter error 6001: slippage limit hit. The price moved past the 0.5% slippage allowed. The fix is a
