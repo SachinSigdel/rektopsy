@@ -49,9 +49,6 @@ export default function Home() {
         <div className="hm-wrap">
           <div className="hm-pin">
           <section className="hm-hero">
-            <svg className="hm-ecg" viewBox="0 0 2400 120" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 60 H700 L730 60 750 20 770 100 790 60 H1000 L1030 60 1050 10 1075 110 1095 60 H1300 L1330 60 1345 40 1360 60 H2400" />
-            </svg>
             <h1>
               <span className="hm-pre">Your wallet says</span>
               <span className="hm-code">0x1771</span>

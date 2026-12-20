@@ -46,9 +46,6 @@
   display: inline-block; background: var(--fix); color: var(--fix-ink); padding: 2px 20px 8px;
   transform: rotate(-1.5deg); border: 2px solid var(--text); box-shadow: 6px 6px 0 var(--text);
 }
-.hm-ecg { position: absolute; left: -40vw; right: -40vw; width: 180vw; top: 47%; height: 120px; z-index: 0; pointer-events: none; }
-.hm-ecg path { fill: none; stroke: var(--fail); stroke-width: 2.5; stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: hm-ecg 4s linear infinite; }
-@keyframes hm-ecg { to { stroke-dashoffset: 0; } }
 .hm-hero .s1 { left: 2%; top: 110px; transform: rotate(-8deg); }
 .hm-hero .s2 { right: 3%; top: 150px; transform: rotate(7deg); }
 .hm-hero .s3 { left: 6%; bottom: 30px; transform: rotate(5deg); }
@@ -65,9 +62,9 @@
 /* ===== hero story: plays on top of the hero as you scroll (components/hero-story.tsx) =====
    The hero is pinned inside .hm-pin; scroll progress through it picks the beat.
    At rest nothing here is visible, so the hero looks exactly as designed. */
-.hm-pin { height: 280vh; position: relative; }
+.hm-pin { height: 280vh; position: relative; padding-bottom: 130px; }
 .hm-pin > .hm-hero { position: sticky; top: 72px; }
-@media (max-width: 899px) { .hm-pin { height: 240vh; } .hm-pin > .hm-hero { top: 64px; } }
+@media (max-width: 899px) { .hm-pin { height: 240vh; padding-bottom: 210px; } .hm-pin > .hm-hero { top: 64px; } }
 .hs-hint { font-family: var(--hm-mono); font-size: 13px; color: var(--muted); transition: opacity 0.4s; position: relative; z-index: 3; }
 .hs-hint span { display: inline-block; margin-left: 4px; color: var(--fail); animation: hs-nudge 1.4s ease-in-out infinite; }
 .hs-hint.gone { opacity: 0; }
@@ -136,12 +133,8 @@
 .hs-stamp.on { opacity: 1; transform: translate(-50%, -50%) rotate(-11deg) scale(1); }
 
 
-/* --- drama: flatline, glitch, slam, thud, recovery --- */
-.hm-code, .hm-ecg { transition: color 0.6s, opacity 0.3s, transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
-.hs-dead .hm-ecg { opacity: 0; }
-.hs-flat { position: absolute; left: -40vw; width: 180vw; top: 47%; height: 120px; z-index: 0; opacity: 0; transition: opacity 0.2s; }
-.hs-flat path { fill: none; stroke: var(--fail); stroke-width: 3; }
-.hs-dead .hs-flat { opacity: 1; }
+/* --- drama: flash, glitch, slam, thud, recovery --- */
+.hm-code { transition: color 0.6s, transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .hs-reading .hm-code { animation: hs-glitch 0.35s steps(2) infinite;
   text-shadow: 6px 6px 0 var(--text), -5px 0 0 color-mix(in srgb, var(--fix) 70%, transparent), 5px 0 0 color-mix(in srgb, var(--fail-hover) 70%, transparent); }
 @keyframes hs-glitch {
@@ -153,8 +146,6 @@
 }
 .hs-open .hm-code { transform: scale(1.06) rotate(-1.5deg); }
 .hs-done .hm-code { color: var(--fix); transform: scale(1.06) rotate(-1.5deg); }
-.hs-done .hm-ecg { opacity: 1; }
-.hs-done .hm-ecg path { stroke: var(--fix); animation-duration: 1.6s; }
 .hs-flash { position: absolute; left: -50vw; right: -50vw; top: -120px; bottom: -320px; mask-image: linear-gradient(#000 60%, transparent); background: var(--fail); opacity: 0; z-index: 8; pointer-events: none; }
 .hs-flash-on .hs-flash { animation: hs-flash 0.7s ease-out; }
 @keyframes hs-flash { 0% { opacity: 0.55; } 100% { opacity: 0; } }
@@ -186,6 +177,52 @@
 .hs-say { font-size: 15px; line-height: 1.4; animation: hs-say 0.35s ease-out; }
 @keyframes hs-say { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (max-width: 640px) { .hs-caption { flex-direction: column; align-items: flex-start; gap: 6px; bottom: -120px; } .hs-say { font-size: 14px; } }
+
+/* --- scam check hero (app/check/scam-story.tsx): same kit, scam story --- */
+.hm-code.ss-code { font-size: clamp(64px, 15.5vw, 236px); line-height: 0.95; margin: 18px 0 8px; position: relative; display: inline-block; }
+.ss-one { position: relative; display: inline-block; }
+.ss-one::after { content: ""; position: absolute; left: -34%; right: -34%; top: 14%; bottom: 0; border: 5px solid var(--fail); border-radius: 50%;
+  transform: rotate(-8deg) scale(1.6); opacity: 0; transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.2s; }
+.hs-open .ss-one::after { opacity: 1; transform: rotate(-8deg) scale(1); }
+.hm-code.ss-code::before { content: ""; position: absolute; left: -2%; right: -2%; top: 50%; height: 10px; background: var(--text); z-index: 2;
+  transform: scaleX(0) rotate(-3deg); transform-origin: left; transition: transform 0.5s cubic-bezier(0.6, 0, 0.3, 1); }
+.ss-struck .hm-code.ss-code::before { transform: scaleX(1) rotate(-3deg); }
+.ss-struck .hm-code.ss-code { color: color-mix(in srgb, var(--fail) 55%, var(--bg)); }
+.ss-msg { left: -10px; top: 160px; width: 300px; --r: -1.5deg; }
+.ss-text { display: block; font-size: 14px; line-height: 1.65; }
+.ss-text mark { background: transparent; color: inherit; border-radius: 3px; padding: 0 1px; transition: background 0.4s, color 0.4s; }
+.ss-msg.scanned .ss-text mark { background: var(--fail); color: var(--fail-ink); }
+.ss-msg.scanned .ss-text mark + mark { transition-delay: 0.35s; }
+.ss-scan { position: absolute; left: 0; right: 0; top: 0; height: 30px; border-radius: 12px; opacity: 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--fail) 22%, transparent), transparent); }
+.ss-msg.scanned .ss-scan { animation: ss-scan 0.9s ease-in-out; }
+@keyframes ss-scan { 0% { top: 0; opacity: 1; } 100% { top: calc(100% - 30px); opacity: 0; } }
+.ss-trap { right: -10px; top: 160px; width: 280px; --r: 2deg; display: flex; flex-direction: column; gap: 8px; }
+.ss-url { font-family: var(--hm-mono); font-size: 11px; color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 3px 8px; }
+.ss-site { font-family: var(--hm-serif); font-size: 26px; line-height: 1; }
+.ss-btn { align-self: flex-start; background: #c7f284; color: #17181b; border: 2px solid var(--text); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+.ss-sign { display: block; border: 2px solid var(--text); border-radius: 10px; padding: 8px 10px; font-size: 12px; background: var(--surface-2);
+  opacity: 0; transform: translateY(8px); transition: all 0.35s 0.5s; }
+.ss-sign b { display: block; font-size: 13px; }
+.ss-approve { display: inline-block; margin-top: 6px; background: var(--text); color: var(--bg); border-radius: 6px; padding: 3px 10px; font-weight: 600; }
+.ss-drain { font-family: var(--hm-mono); font-size: 12px; font-weight: 600; color: var(--fail-ink); background: var(--fail); border-radius: 6px; padding: 4px 8px;
+  opacity: 0; transform: scale(0.8); transition: all 0.3s 1.1s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.ss-trap.on .ss-sign { opacity: 1; transform: none; }
+.ss-trap.on .ss-drain { opacity: 1; transform: none; }
+.ss-flag .hs-big { font-size: 22px; }
+.ss-sev { position: absolute; right: 10px; top: -12px; font-family: var(--hm-mono); font-size: 11px; font-weight: 600; border: 1.5px solid var(--text);
+  border-radius: 999px; padding: 1px 9px; background: var(--surface); color: var(--text); }
+.ss-sev.high { background: var(--fail); color: var(--fail-ink); }
+.ss-look { right: -10px; top: 150px; --r: 2deg; }
+.ss-connect { right: -10px; top: 300px; --r: -1.5deg; }
+.ss-hurry { left: -10px; top: 372px; --r: 1.5deg; }
+.ss-stamp { color: var(--fail); border-color: var(--fail); top: 46%; }
+.ss-real { position: absolute; left: 50%; bottom: 196px; z-index: 6; transform: translate(-50%, 20px) rotate(-2deg) scale(0.8); opacity: 0;
+  background: var(--fix); color: var(--fix-ink); border: 2px solid var(--text); border-radius: 14px; box-shadow: 6px 6px 0 var(--text);
+  font-family: var(--hm-serif); font-size: 46px; line-height: 1; padding: 6px 20px 10px; transition: all 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.ss-real span { font-family: var(--hm-mono); font-size: 13px; vertical-align: middle; margin-left: 6px; }
+.ss-real.on { opacity: 1; transform: translate(-50%, 0) rotate(-2deg); }
+@media (max-width: 1099px) { .ss-real { bottom: 150px; font-size: 32px; } .ss-connect, .ss-hurry { display: none; } }
 
 /* The callouts need room beside the code: narrower screens show one at a time, over the code. */
 @media (max-width: 1099px) {
@@ -265,7 +302,6 @@
 /* Reduced motion: the story shows its finished state (set in JS); everything else holds still. */
 @media (prefers-reduced-motion: reduce) {
   .hm *, .hm *::before, .hm *::after { animation: none !important; transition: none !important; }
-  .hm-ecg path { stroke-dashoffset: 0; }
   .hm-dm mark { background: var(--fail); color: var(--fail-ink); }
   .hm-wid { transform: none; }
   .hm-chip, .hm-verdict { transform: rotate(-4deg); }

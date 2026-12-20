@@ -71,12 +71,10 @@ export default function HeroStory() {
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
   }, []);
 
-  // Drama on the hero itself (it is our parent): state classes for the code and the
-  // heartbeat line, plus a red flash when it dies and a thud each time a callout lands.
+  // Drama on the hero itself (it is our parent): state classes for the code, plus a red flash when it dies and a thud each time a callout lands.
   const last = useRef(0);
   useEffect(() => {
     const hero = box.current!.parentElement!;
-    hero.classList.toggle("hs-dead", beat >= 1 && beat < 6);
     hero.classList.toggle("hs-reading", beat === 1);
     hero.classList.toggle("hs-open", beat >= 2);
     hero.classList.toggle("hs-done", beat >= 6);
@@ -135,7 +133,6 @@ export default function HeroStory() {
         <div className={`hs-scan ${beat === 1 ? "on" : ""}`} />
         <div className="hs-flash" />
         <div className="hs-vig" />
-        <svg className="hs-flat" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 H2400" /></svg>
 
         <svg className="hs-wires">
           {(["decode", "cause", "fix", "funds"] as const).map((k, i) => (

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader, SiteNav } from "../components/brand";
 import ScamChecker from "./scam-checker";
-import ScanShowcase from "./scan-showcase";
+import ScamStory from "./scam-story";
+import "../home.css";
 
 const DESCRIPTION =
   "Paste a suspicious DM, tweet or link. Rektopsy points out the red flags, quotes the exact words, and tells you what to do.";
@@ -24,27 +25,35 @@ export default function CheckPage() {
       <SiteHeader>
         <SiteNav active="check" />
       </SiteHeader>
-      <main className="relative mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-14 pb-16 sm:px-12">
-        {/* Wide screens: an animated example beside the form, where the page was empty. */}
-        <aside className="absolute top-14 right-12 hidden w-[min(420px,calc(100%-860px))] xl:block">
-          <ScanShowcase />
-        </aside>
-        <div className="flex max-w-[720px] flex-col gap-5">
-          <div className="flex items-center">
-            <span className="eyebrow">Before the loss</span>
+      <main className="hm flex-1">
+        {/* Hero: how a fake airdrop gets you, then how the check catches it, told as you scroll. */}
+        <div className="hm-wrap">
+          <div className="hm-pin">
+            <section className="hm-hero">
+              <h1>
+                <span className="hm-pre">The DM says</span>
+                <span className="hm-code ss-code">jup<span className="ss-one">1</span>ter.ag</span>
+                <span className="hm-post">We show you the trap.</span>
+              </h1>
+              <div>
+                <a href="#check" className="hm-cta">Check a message</a>
+              </div>
+              <ScamStory />
+            </section>
           </div>
-          <h1 className="m-0 font-serif text-[40px] leading-[1.06] font-normal tracking-[-0.5px] sm:text-[56px]">
-            Got a strange message?
-            <br />
-            <span className="text-muted">Check it before you click</span>
-          </h1>
-          <p className="m-0 text-[17px] leading-[1.6] text-muted">
-            Paste a DM, tweet, Telegram message or link. We look for the patterns behind crypto scams, check every
-            link against public phishing lists, and quote the exact words that worried us. Nothing you paste is
-            stored.
-          </p>
         </div>
-        <ScamChecker />
+
+        <section id="check" className="mx-auto flex w-full max-w-[1280px] scroll-mt-24 flex-col gap-8 px-4 pt-10 pb-16 sm:px-12">
+          <div className="flex max-w-[720px] flex-col gap-3">
+            <h2 className="m-0 font-serif text-[56px] leading-none font-normal sm:text-[88px]">
+              Check <em className="text-fail">yours.</em>
+            </h2>
+            <p className="m-0 text-[17px] leading-[1.6] text-muted">
+              Paste a DM, tweet, Telegram message or link. Nothing you paste is stored.
+            </p>
+          </div>
+          <ScamChecker />
+        </section>
       </main>
       <SiteFooter />
     </div>

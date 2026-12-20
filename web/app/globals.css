@@ -134,28 +134,12 @@ a:hover {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes sweep {
-  from { transform: translateX(-30%); opacity: 0; }
-  15% { opacity: 1; }
-  85% { opacity: 1; }
-  to { transform: translateX(130%); opacity: 0; }
-}
-@keyframes mark-in {
-  from { background-color: transparent; color: inherit; }
-  to { background-color: var(--fail-bg); color: var(--fail-text); }
-}
 
 /* Generic helpers for illustrations. */
 .rise-in { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
-.fade-in { animation: fade 0.6s ease both; animation-delay: var(--d, 0ms); }
-.mark-in { animation: mark-in 0.5s ease both; animation-delay: var(--d, 0ms); }
-.scan-sweep { animation: sweep 1.6s ease-in-out both; animation-delay: var(--d, 0ms); }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise-in, .fade-in, .mark-in { animation: none !important; }
-  .mark-in { background-color: var(--fail-bg); color: var(--fail-text); }
-  .scan-sweep { display: none; }
+  .rise-in { animation: none !important; }
 }
 /* Theme toggle: in dark mode offer the sun, in light mode the moon. */
 .theme-icon-moon { display: none; }
