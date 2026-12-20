@@ -30,7 +30,7 @@ export function SiteFooter() {
   const head = "mb-1 font-mono text-xs text-faint";
   return (
     <footer className="mt-auto overflow-hidden border-t-2 border-text px-4 pt-14 sm:px-12">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div className="relative z-[1] mx-auto grid max-w-[1280px] grid-cols-2 gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div className="col-span-2 flex max-w-[380px] flex-col gap-4 md:col-span-1">
           <p className="m-0 font-serif text-[30px] leading-[1.1]">
             Your transaction died. <em className="text-fail">Here&rsquo;s the autopsy.</em>

@@ -22,18 +22,21 @@ export default function ScamAct() {
       </div>
 
       <section id="check" className="flex scroll-mt-24 flex-col gap-8 pt-10 pb-16">
-        <div className="flex flex-col gap-5">
-          <span className="pg-sticker">Scam check</span>
-          <h2 className="pg-title">
-            Check <em>yours.</em>
-          </h2>
-          <p className="pg-lede">
-            Got a DM from &ldquo;support&rdquo;, an airdrop you didn&rsquo;t expect, or a link that looks almost right?
-            Paste it below. We read the text for the tricks scammers use, check every link against known phishing
-            lists, and quote back exactly what gave it away. Nothing you paste is stored.
-          </p>
-        </div>
-        <ScamChecker />
+        <ScamChecker
+          intro={
+            <div className="flex flex-col gap-5">
+              <span className="pg-sticker">Scam check</span>
+              <h2 className="pg-title">
+                Check <em>yours.</em>
+              </h2>
+              <p className="pg-lede">
+                Got a DM from &ldquo;support&rdquo;, an airdrop you didn&rsquo;t expect, or a link that looks almost right?
+                Paste it below. We read the text for the tricks scammers use, check every link against known phishing
+                lists, and quote back exactly what gave it away. Nothing you paste is stored.
+              </p>
+            </div>
+          }
+        />
       </section>
     </>
   );

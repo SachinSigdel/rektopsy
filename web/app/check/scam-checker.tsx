@@ -27,7 +27,8 @@ type State =
   | { status: "error"; message: string }
   | { status: "done"; text: string; data: ScamCheck };
 
-export default function ScamChecker() {
+// `intro` (the heading and lede) sits above the form, so the side panel lines up with the heading.
+export default function ScamChecker({ intro }: { intro?: React.ReactNode }) {
   const [text, setText] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
   const controller = useRef<AbortController | null>(null);
@@ -57,7 +58,9 @@ export default function ScamChecker() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-8">
+          {intro}
         <form onSubmit={onSubmit} className="flex min-w-0 flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
             <label htmlFor="msg" className="text-[15px] font-medium">
@@ -108,6 +111,7 @@ export default function ScamChecker() {
             Tip: press <kbd className="font-mono">⌘ Enter</kbd> (or <kbd className="font-mono">Ctrl Enter</kbd>) to check.
           </p>
         </form>
+        </div>
         <CheckList />
       </div>
 
@@ -342,7 +346,7 @@ function CheckList() {
           about 458,000 domains.
         </p>
       </section>
-      <section className="theme-dark flex flex-col gap-2 rounded-2xl bg-bg p-5 text-text">
+      <section className="theme-dark flex flex-col gap-2 rounded-2xl border border-line bg-bg p-5 text-text">
         <h3 className="m-0 font-serif text-[22px] leading-none font-normal">Good to know</h3>
         <p className="m-0 text-[13.5px] leading-[1.55] text-text-2">
           We never call a message &ldquo;safe&rdquo;: the best answer is &ldquo;no red flags&rdquo;. Scammers change their
