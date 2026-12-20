@@ -51,11 +51,14 @@ export default function Home() {
           <section className="hm-hero">
             <h1>
               <span className="hm-pre">Your wallet says</span>
-              <span className="hm-code">0x1</span>
+              <span className="hm-code">0x1771</span>
               <span className="hm-post">We say what it means.</span>
             </h1>
-            <div>
-              <a href="#try" className="hm-cta">Run an autopsy</a>
+            <p className="hm-lede">
+              Understand why your Solana transaction failed, what happened to your funds, and how to fix it.
+            </p>
+            <div id="analyze" className="hm-analyze">
+              <SignatureForm compact />
             </div>
             <HeroStory />
           </section>
@@ -63,13 +66,13 @@ export default function Home() {
 
 
           <div className="hm-tiles">
-            <Link href="#try" className="hm-tile">
+            <Link href="#analyze" className="hm-tile">
               <div className="art" aria-hidden="true">
                 <div className="hm-scanbar" />
                 <div className="hm-loglines">
                   {[80, 60, 90, 50, 75, 40, 66].map((w, i) => <i key={i} className={i === 4 ? "hit" : ""} style={{ width: `${w}%` }} />)}
                 </div>
-                <span className="hm-chip">0x1 → not enough SOL</span>
+                <span className="hm-chip">0x1771 → slippage</span>
               </div>
               <div className="tt"><b>Autopsy</b><span>why it failed</span></div>
             </Link>
@@ -95,27 +98,42 @@ export default function Home() {
             </Link>
           </div>
 
-          <section id="try" className="hm-try">
-            <h2 className="hm-serif">Try <em>yours.</em></h2>
-            <div className="form"><SignatureForm /></div>
-            <span className="hm-sticker o" aria-hidden="true">2.9 s median</span>
-            <div id="pricing" className="hm-promise">
-              <span>Free</span><span>Read-only</span><span>No wallet</span><span>Open source</span>
-            </div>
+          <section className="hm-how" aria-labelledby="how-h">
+            <h2 id="how-h" className="hm-h2">How it <em>works.</em></h2>
+            <ol>
+              <li><b>Fetch</b><span>We read the transaction from Solana&apos;s public record.</span></li>
+              <li><b>Examine</b><span>We go through its instructions and program logs, step by step.</span></li>
+              <li><b>Decode</b><span>We match the error code to the program&apos;s own published error list.</span></li>
+              <li><b>Explain</b><span>An AI turns those facts into plain sentences. A check rejects any number it wasn&apos;t given.</span></li>
+              <li><b>Fix</b><span>Fix values come from fixed rules in code, and we say when a fix is untested.</span></li>
+            </ol>
           </section>
 
-          <section className="hm-big" aria-label={`Tested on ${EVAL.cases} real mainnet transactions`}>
-            <div className="hm-cell o">
-              <b>{EVAL.correctCausePct}%</b>
-              <span>right cause</span>
-              <small>{EVAL.cases} real mainnet failures</small>
+          <section id="pricing" className="hm-trust" aria-labelledby="trust-h">
+            <h2 id="trust-h" className="hm-h2">Can you <em>trust it?</em></h2>
+            <div className="hm-trust-grid">
+              <div><b>Read-only</b><span>We only read public chain data. No wallet connection, no signing, no keys.</span></div>
+              <div><b>No account</b><span>Nothing to sign up for. Transactions are public data; nothing ties a lookup to you.</span></div>
+              <div><b>Free and open source</b><span>Free to use. The code is on <a href="https://github.com/SachinSigdel/rektopsy">GitHub</a>.</span></div>
+              <div><b>Says when it doesn&apos;t know</b><span>Unknown error codes are called unknown, never guessed.</span></div>
             </div>
-            <div className="hm-cell t">
-              <b>{EVAL.madeUpNumbers}</b>
-              <span>made-up numbers</span>
-              <small>an AI reading raw logs: {EVAL.baselineMadeUpNumbers}</small>
-              <span className="hm-sticker d" aria-hidden="true">receipts ✓</span>
+            <div className="hm-big" aria-label={`Tested on ${EVAL.cases} real mainnet transactions`}>
+              <div className="hm-cell o">
+                <b>{EVAL.correctCausePct}%</b>
+                <span>right cause</span>
+                <small>{EVAL.cases} of {EVAL.cases} real failed mainnet transactions</small>
+              </div>
+              <div className="hm-cell t">
+                <b>{EVAL.madeUpNumbers}</b>
+                <span>untraceable numbers</span>
+                <small>an AI reading the raw logs: {EVAL.baselineMadeUpNumbers}</small>
+              </div>
             </div>
+            <p className="hm-fine">
+              How we tested: {EVAL.cases} real failed transactions is a small set, and their correct causes were labelled
+              from the same logs we read, so treat this as a sanity check, not a guarantee. &ldquo;Untraceable&rdquo; means
+              a number in the explanation that isn&apos;t in the transaction data.
+            </p>
           </section>
 
           <div className="hm-word" aria-hidden="true">Rekt<span>opsy</span></div>

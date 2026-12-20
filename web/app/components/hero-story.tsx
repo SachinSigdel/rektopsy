@@ -3,27 +3,23 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type React from "react";
 
-// The autopsy of a real failed transaction (eval case12: a SOL transfer with too little SOL
-// in the wallet), told on top of the hero. At rest (beat 0) the hero is the plain design;
-// the story adds callouts around the giant "0x1" and then clears away. Every value is
-// from that tx (signature 2LwJPE79…qfUUmxXA, `autopsy(sig)`):
-//   47 log lines                        tx block of the API response
-//   0x1 = not enough SOL                logs[45] "Transfer: insufficient lamports 7361293, need 10000000"
-//   needed 0.01 SOL, had 0.007361293    same log line (lamports / 1e9)
-//   add 0.002638707 SOL                 fixes.py: shortfall = need - have
-//   0.001004999 SOL fee                 meta.fee (1004999 lamports)
+// The autopsy of the reference transaction (real user, Jupiter slippage at 0.5%), told on
+// top of the hero. At rest (beat 0) the hero is the plain design; the story adds callouts
+// around the giant "0x1771" and then clears away. Every value is from that tx:
+//   127 log lines                              tx block of the API response
+//   0x1771 = 6001 = SlippageToleranceExceeded  Jupiter's on-chain IDL
+//   0.5% -> 1% (50 -> 100 bps)                 instructions[8] + fixes.py rule
+//   0.000019 SOL fee                           meta.fee (19000 lamports)
 
 const LOG = [
-  "term9Y…kN3 invoke [1]", "log: Instruction: ValidateNonce", "term9Y…kN3 consumed 6296 of 300000 compute units",
-  "log: Instruction: Route", "6EF8rr…F6P invoke [2]", "log: Instruction: SellV2", "pfeeUx…VZ invoke [3]",
-  "log: Instruction: TransferChecked", "6EF8rr…F6P consumed 83309 of 261320 compute units",
-  "term9Y…kN3 consumed 124833 of 293704 compute units", "System Program invoke [1]",
-  "Transfer: insufficient lamports 7361293, need 10000000", "System Program failed: custom program error: 0x1",
+  "JUP6Lk…aV4 invoke [1]", "log: Instruction: Route", "CAMMCz…WqK invoke [2]", "log: Instruction: SwapV2",
+  "Tokenz…uEb consumed 3710 of 1160055 compute units", "CAMMCz…WqK consumed 53956 of 1208034 compute units",
+  "JUP6Lk…aV4 consumed 106 of 1152041 compute units", "Tokenkeg…VQ5DA invoke [1]", "log: Instruction: SyncNative",
+  "ATokenGPvb…8knL invoke [1]", "log: CreateIdempotent", "JUP6Lk…aV4 consumed 184312 of 1335362 compute units",
+  "JUP6Lk…aV4 failed: custom program error: 0x1771",
 ];
 
-const LOG_LINES = 47;
-// Had / needed, for the bar in the fix card: 7361293 / 10000000 lamports.
-const HAD_PCT = 73.61293;
+const LOG_LINES = 127;
 
 // Scroll-driven: the hero is pinned inside a tall .hm-pin block, and how far you have
 // scrolled through it (0..1) picks the beat. Scrolling back up plays it backwards.
@@ -33,11 +29,11 @@ const STEPS = [0.04, 0.22, 0.38, 0.52, 0.66, 0.8]; // progress where beats 1..6 
 // What each beat means, in plain words (the caption under the button).
 const CAPTIONS = [
   "",
-  "A transaction failed. We read all 47 lines of its log, straight from Solana.",
-  "It ends in error 0x1. The line above it says why: not enough SOL.",
-  "It had to send 0.01 SOL. The wallet only had 0.007361293 SOL.",
-  "The fix: add the missing 0.002638707 SOL, then send it again.",
-  "Your money is safe: nothing moved. Only the 0.001004999 SOL network fee was charged.",
+  "Your swap failed. We read all 127 lines of its log, straight from Solana.",
+  "It ends in error 0x1771. Jupiter's own error list says 6001 means: slippage limit hit.",
+  "The price moved more than the 0.5% you allowed, so Jupiter cancelled the swap.",
+  "The fix: get a fresh quote. If it fails again, you can allow 1%, but you may get a worse price.",
+  "Your money is safe: no tokens moved. Only the 0.000019 SOL network fee was charged.",
   "Every number here was read from the chain. The AI only writes the sentences.",
 ];
 
@@ -154,23 +150,23 @@ export default function HeroStory() {
 
         <div className={`hs-call hs-decode ${cls(2)}`} data-c="decode">
           <span className="hs-k"><i>2</i>What it says</span>
-          <span className="hs-chips"><b>0x1</b>→<b>Not enough SOL</b></span>
-          <span className="hs-src">from Solana&apos;s own log line</span>
+          <span className="hs-chips"><b>0x1771</b>→<b>Slippage limit hit</b></span>
+          <span className="hs-src">from Jupiter&apos;s own error list</span>
         </div>
         <div className={`hs-call hs-cause ${cls(3)}`} data-c="cause">
           <span className="hs-k"><i>3</i>Why it failed</span>
-          <span className="hs-big">Needed <span className="hs-n">0.01 SOL<Tick show={on(6)} /></span><br />Had <span className="hs-n">0.007361293 SOL<Tick show={on(6)} /></span></span>
-          <span className="hs-src">from the log: &ldquo;insufficient lamports&rdquo;</span>
+          <span className="hs-big">The price moved past your <span className="hs-n">0.5%<Tick show={on(6)} /></span> limit</span>
+          <span className="hs-src">from the swap instruction you signed</span>
         </div>
         <div className={`hs-call hs-fix ${cls(4)}`} data-c="fix">
           <span className="hs-k"><i>4</i>The fix</span>
-          <span className="hs-big">Add <span className="hs-n">0.002638707 SOL<Tick show={on(6)} /></span>, then resend</span>
-          <span className="hs-bar"><i className="have" style={{ width: `${HAD_PCT}%` }} /><i className="gap" /><span>had</span><span>missing</span></span>
-          <span className="hs-src">missing = needed − had</span>
+          <span className="hs-big">Fresh quote. Still failing? Allow <span className="hs-n">1%<Tick show={on(6)} /></span></span>
+          <span className="hs-slider"><i className="old" /><i className="knob" /><span>0.5%</span><span>1%</span></span>
+          <span className="hs-src">higher = may fill at a worse price</span>
         </div>
         <div className={`hs-call hs-funds ${cls(5)}`} data-c="funds">
           <span className="hs-k"><i>5</i>Your money</span>
-          <span className="hs-big">Safe. Only the <span className="hs-n">0.001004999 SOL<Tick show={on(6)} /></span> fee</span>
+          <span className="hs-big">Safe. Only the <span className="hs-n">0.000019 SOL<Tick show={on(6)} /></span> fee</span>
           <span className="hs-src">from balances before vs after</span>
         </div>
 
@@ -193,9 +189,10 @@ export default function HeroStory() {
         <span key={beat} className="hs-say">{CAPTIONS[beat]}</span>
       </div>
       <p className="hm-sr">
-        Example: a real Solana transaction failed with error 0x1. Rektopsy read its 47 log lines: the transfer needed
-        0.01 SOL but the wallet had 0.007361293 SOL. The fix is to add the missing 0.002638707 SOL and send it again.
-        Funds are safe; only the 0.001004999 SOL fee was charged.
+        Example: a real Jupiter swap failed with error 0x1771. Rektopsy read its 127 program log lines and decoded
+        0x1771 as Jupiter error 6001: slippage limit hit. The price moved past the 0.5% slippage allowed. The fix is a
+        fresh quote; if it keeps failing you can allow 1%, at the risk of a worse price. Funds are safe; only the
+        0.000019 SOL fee was charged.
       </p>
     </>
   );

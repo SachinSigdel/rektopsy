@@ -15,22 +15,27 @@
   --muted: #9a968c;
   --faint: #6f6c65;
   --log: #7e7b73;
-  --fail: #e8703a;
-  --fail-hover: #f28b59;
-  --fail-text: #f0906b;
-  --fail-ink: #150a05;
-  --fail-bg: #2a1410;
-  --fail-border: #5a2a1c;
-  --fail-step-bg: #1b1216;
-  --fail-step-border: #4a241c;
-  --fail-detail: #a98a80;
-  --fix: #4fb3a0;
-  --fix-text: #7fc9ba;
-  --fix-body: #d6dedb;
-  --fix-muted: #7e948f;
-  --fix-ink: #062421;
-  --fix-bg: #10181a;
-  --fix-border: #234641;
+  --fail: #ef4444;
+  --fail-hover: #f87171;
+  --fail-text: #f87171;
+  --fail-ink: #1a0606;
+  --fail-bg: #2a1213;
+  --fail-border: #5c2224;
+  --fail-step-bg: #1d1214;
+  --fail-step-border: #4a1e20;
+  --fail-detail: #a88a8a;
+  --fix: #22c55e;
+  --fix-text: #4ade80;
+  --fix-body: #d6e2d9;
+  --fix-muted: #7f9886;
+  --fix-ink: #04210f;
+  --fix-bg: #0f1a13;
+  --fix-border: #1f4a2e;
+  --warn: #f59e0b;
+  --warn-text: #fbbf24;
+  --warn-ink: #1c1203;
+  --warn-bg: #2a2010;
+  --warn-border: #5c4515;
   --header-shadow: rgba(0, 0, 0, 0.8);
 }
 
@@ -45,22 +50,27 @@
   --muted: #66625a;
   --faint: #8a867d;
   --log: #6f6b63;
-  --fail: #c4501a;
-  --fail-hover: #a8420f;
-  --fail-text: #ad4516;
-  --fail-ink: #fff8f3;
-  --fail-bg: #fbeae0;
-  --fail-border: #efc2aa;
-  --fail-step-bg: #fdf2eb;
-  --fail-step-border: #eec6b1;
-  --fail-detail: #85574a;
-  --fix: #1d8370;
-  --fix-text: #166b5b;
-  --fix-body: #1f3934;
-  --fix-muted: #56766f;
-  --fix-ink: #f2fbf9;
-  --fix-bg: #e7f3f0;
-  --fix-border: #b4d9cf;
+  --fail: #dc2626;
+  --fail-hover: #b91c1c;
+  --fail-text: #b91c1c;
+  --fail-ink: #fff7f7;
+  --fail-bg: #fdecec;
+  --fail-border: #f3bcbc;
+  --fail-step-bg: #fef4f4;
+  --fail-step-border: #f0c4c4;
+  --fail-detail: #855454;
+  --fix: #15803d;
+  --fix-text: #166534;
+  --fix-body: #1b3a26;
+  --fix-muted: #557a61;
+  --fix-ink: #f3fcf6;
+  --fix-bg: #e8f6ed;
+  --fix-border: #b5dfc3;
+  --warn: #d97706;
+  --warn-text: #b45309;
+  --warn-ink: #fffaf0;
+  --warn-bg: #fdf4e3;
+  --warn-border: #f2d39b;
   --header-shadow: rgba(40, 30, 20, 0.12);
   color-scheme: light;
 }
@@ -92,6 +102,11 @@
   --color-fix-ink: var(--fix-ink);
   --color-fix-bg: var(--fix-bg);
   --color-fix-border: var(--fix-border);
+  --color-warn: var(--warn);
+  --color-warn-text: var(--warn-text);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-border: var(--warn-border);
   --font-sans: var(--font-plex-sans);
   --font-mono: var(--font-plex-mono);
   --font-serif: var(--font-serif);
@@ -145,3 +160,17 @@ a:hover {
 .theme-icon-moon { display: none; }
 :root[data-theme="light"] .theme-icon-sun { display: none; }
 :root[data-theme="light"] .theme-icon-moon { display: block; }
+
+/* Term: a word with a plain-English tooltip (report page). Hover or keyboard focus shows it. */
+.term { position: relative; cursor: help; border-bottom: 1px dotted currentColor; outline: none; }
+.term::after {
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 30;
+  width: max-content; max-width: 260px; transform: translateX(-50%) translateY(4px);
+  background: var(--text); color: var(--bg); border-radius: 8px; padding: 8px 10px;
+  font-family: var(--font-plex-sans), sans-serif; font-size: 12.5px; line-height: 1.45; font-weight: 400;
+  text-align: left; white-space: normal; letter-spacing: 0; text-transform: none;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s;
+}
+.term:hover::after, .term:focus-visible::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+.term:focus-visible { border-radius: 3px; box-shadow: 0 0 0 2px var(--warn); }
+details > summary::-webkit-details-marker { display: none; }

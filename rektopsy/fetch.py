@@ -59,6 +59,19 @@ def rpc_url() -> str:
     return os.environ.get("SOLANA_RPC_URL") or DEFAULT_RPC_URL
 
 
+def fetch_signature_status(signature: str) -> dict | None:
+    """getSignatureStatuses for one signature (public read). None if Solana has no record of it.
+    Used only when getTransaction returns null, to tell "still processing" from "never landed"."""
+    payload = {"jsonrpc": "2.0", "id": 1, "method": "getSignatureStatuses",
+               "params": [[signature.strip()], {"searchTransactionHistory": True}]}
+    resp = httpx.post(rpc_url(), json=payload, timeout=15)
+    resp.raise_for_status()
+    body = resp.json()
+    if "error" in body:
+        raise FetchError(f"RPC error: {body['error']}")
+    return (body["result"]["value"] or [None])[0]
+
+
 def fetch_transaction(signature: str, use_cache: bool = True, retries: int = 4) -> dict | None:
     """Return the raw getTransaction result, or None if the tx never landed / was pruned."""
     signature = signature.strip()

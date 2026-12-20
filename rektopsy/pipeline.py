@@ -3,10 +3,12 @@
 import re
 import time
 
+import httpx
+
 from .decode import program_name
 from .explain import explain
-from .fetch import fetch_transaction
-from .fixes import diagnose
+from .fetch import FetchError, fetch_signature_status, fetch_transaction
+from .fixes import diagnose, pending_brief
 from .parse import INVOKE_RE, extract_facts
 
 LOG_REF_RE = re.compile(r"logs\[(\d+)\]")
@@ -71,6 +73,15 @@ def autopsy(signature: str, tx: dict | None = None, fetched: bool = False,
         tx = fetch_transaction(signature, use_cache=use_cache, retries=retries)
     facts = extract_facts(signature, tx)
     brief = diagnose(facts, tx)
+    if brief["category"] == "never_landed" and not fetched:
+        # No record yet could also mean "still processing": Solana's status says which.
+        try:
+            status = fetch_signature_status(signature)
+        except (FetchError, httpx.HTTPError):
+            status = None
+        if status:
+            brief = pending_brief(signature, status)
+            use_llm = False
     result = explain(brief, use_llm=use_llm)
     result["meta"]["latency_ms"] = round((time.perf_counter() - started) * 1000)
     # Quote the log lines the evidence points at, so readers needn't look them up.

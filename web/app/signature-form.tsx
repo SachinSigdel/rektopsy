@@ -4,13 +4,18 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { EXAMPLES, SIGNATURE_RE } from "@/lib/api";
 
-export default function SignatureForm() {
+// `compact`: the one-row version inside the home hero (Analyze button, read-only note).
+export default function SignatureForm({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const [signature, setSignature] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   function go(sig: string) {
     sig = sig.trim();
+    if (!sig) {
+      setError("Paste a transaction signature first. You'll find it in your wallet's activity, or on an explorer.");
+      return;
+    }
     if (!SIGNATURE_RE.test(sig)) {
       setError("That doesn't look like a Solana transaction signature (86-88 base58 characters).");
       return;
@@ -26,7 +31,7 @@ export default function SignatureForm() {
   return (
     <>
       <form onSubmit={onSubmit} className="mt-1 flex flex-col gap-3">
-        <label htmlFor="sig" className="eyebrow">
+        <label htmlFor="sig" className={compact ? "sr-only" : "eyebrow"}>
           Transaction signature
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -37,7 +42,7 @@ export default function SignatureForm() {
               setSignature(e.target.value);
               setError(null);
             }}
-            placeholder="Paste a signature"
+            placeholder={compact ? "Paste your transaction signature" : "Paste a signature"}
             spellCheck={false}
             autoComplete="off"
             className="h-14 min-w-0 grow rounded-xl border border-line bg-surface px-4 font-mono text-sm text-text outline-none placeholder:text-faint focus:border-muted"
@@ -46,18 +51,18 @@ export default function SignatureForm() {
             type="submit"
             className="h-14 rounded-xl bg-fail px-7 text-[15px] font-medium text-fail-ink hover:bg-fail-hover"
           >
-            Run autopsy
+            {compact ? "Analyze" : "Run autopsy"}
           </button>
         </div>
         {error && (
-          <p role="alert" className="m-0 text-sm text-fail-text">
+          <p role="alert" className={`m-0 text-sm text-fail-text ${compact ? "text-center" : ""}`}>
             {error}
           </p>
         )}
       </form>
 
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="text-[13px] text-faint">Try one:</span>
+      <div className={`flex flex-wrap items-center gap-2.5 ${compact ? "mt-3 justify-center" : ""}`}>
+        <span className="text-[13px] text-faint">{compact ? "Try an example:" : "Try one:"}</span>
         {EXAMPLES.map((ex) => (
           <button
             key={ex.label}
@@ -72,6 +77,11 @@ export default function SignatureForm() {
           </button>
         ))}
       </div>
+      {compact && (
+        <p className="m-0 mt-3 text-center text-[13px] text-muted">
+          No wallet connection needed. We only read public data from Solana.
+        </p>
+      )}
     </>
   );
 }

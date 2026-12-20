@@ -39,6 +39,28 @@ def _ui(raw: int, decimals: int) -> str:
     return format(Decimal(raw).scaleb(-decimals).normalize(), "f")
 
 
+# Said with every slippage fix: raising the limit is a trade-off, the user's call.
+SLIPPAGE_RISK = ("a higher slippage limit lets the swap go through at a worse price and gives sandwich bots "
+                 "more room, so only raise it if you accept that")
+
+# How sure the cause is, from where the error name came from (decode.resolve_error):
+# the program's own log, Solana's runtime or the program's published on-chain IDL are the
+# program speaking for itself; our local table is a known mapping, not the program's word.
+CONFIDENCE = {"program log": "confirmed", "runtime": "confirmed", "on-chain IDL": "confirmed",
+              "local map": "probable", "unknown": "unknown"}
+
+
+def pending_brief(signature: str, status: dict) -> dict:
+    """getTransaction had nothing yet, but Solana knows the signature: it's still being processed."""
+    return {"signature": signature, "category": "pending",
+            "cause": {"summary": "Solana has seen this transaction but hasn't finished processing it yet",
+                      "source": f"getSignatureStatuses: {status.get('confirmationStatus') or 'unknown'}"},
+            "fix": {"action": "wait a few seconds and check again; don't resend yet, or it may go through twice",
+                    "values": {}, "rule": "", "sources": [], "simulated": False},
+            "funds": {"safe": None, "fee_charged": None,
+                      "summary": "it isn't final yet, so we can't say whether funds moved"}}
+
+
 def categorize(facts: dict, err: dict | None) -> str:
     if not facts["found"]:
         return "never_landed"
@@ -130,7 +152,7 @@ def _meteora_damm_v2_fix(facts: dict, tx: dict) -> dict | None:
         values = {"amount_in_raw": params["amount_in"], "your_minimum_out_raw": params["minimum_amount_out"]}
     else:
         return None
-    return {"action": "get a fresh quote and retry; if it keeps failing, raise your slippage setting",
+    return {"action": "get a fresh quote and retry; if it keeps failing, you can raise your slippage setting",
             "values": values,
             "rule": "your limits are from the swap instruction; the pool doesn't log what the swap needed, "
                     "so no new value is computed",
@@ -163,12 +185,12 @@ def _slippage_fix(facts: dict, err: dict, tx: dict) -> dict:
             values["quoted_out_raw"] = quoted
             values["minimum_out_raw"] = quoted * (10_000 - bps) // 10_000
         return {
-            "action": "get a fresh quote and retry; if it keeps failing, raise slippage to the suggested value",
+            "action": "get a fresh quote and retry; if it keeps failing, you can raise slippage to the suggested value",
             "values": values,
             "rule": "suggested = min(max(2 x current, 50 bps), 300 bps); suggested, not simulated",
             "sources": [f"transaction.message.instructions[{i}].data (Jupiter IDL)"],
         }
-    return {"action": "get a fresh quote and retry; if it keeps failing, raise your slippage setting",
+    return {"action": "get a fresh quote and retry; if it keeps failing, you can raise your slippage setting",
             "values": {}, "rule": "no amounts logged", "sources": []}
 
 
@@ -296,11 +318,12 @@ def diagnose(facts: dict, tx: dict | None, use_network: bool = True) -> dict:
         "called_by_program_name": program_name(failure.get("top_level_program")) if failure.get("is_cpi") else None,
         "account": err.get("account"),
         "resolved_by": err.get("resolved_by"),
+        "confidence": CONFIDENCE.get(err.get("resolved_by") or "unknown", "unknown"),
         "source": err.get("source") or failure.get("source"),
     }
 
     if category == "slippage":
-        brief["fix"] = _slippage_fix(facts, err, tx)
+        brief["fix"] = _slippage_fix(facts, err, tx) | {"risk": SLIPPAGE_RISK}
     elif category == "compute_budget":
         brief["fix"] = _compute_fix(facts)
     elif category == "insufficient_funds":

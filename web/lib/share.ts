@@ -8,12 +8,13 @@ export const HEADLINES: Record<string, string> = {
   account_not_found: "An account it needed doesn't exist yet.",
   unknown_custom: "The program refused it, with an error we can't identify.",
   never_landed: "It never reached the chain.",
+  pending: "Solana hasn't finished processing it yet.",
   succeeded: "Nothing went wrong. It went through.",
   other: "The program stopped it.",
 };
 
 export type CardFacts = {
-  status: "FAILED" | "NEVER LANDED" | "SUCCEEDED";
+  status: "FAILED" | "NEVER LANDED" | "SUCCEEDED" | "PENDING";
   headline: string;
   detail: string;
   fix: string;
@@ -53,7 +54,7 @@ export function cardFacts(r: Autopsy): CardFacts {
     case "slippage":
       if (v.suggested_slippage_pct != null) {
         detail = `You allowed ${num(v.slippage_pct)}% slippage.`;
-        fix = `raise slippage to ${num(v.suggested_slippage_pct)}%`;
+        fix = `fresh quote; if it keeps failing, allow ${num(v.suggested_slippage_pct)}%`;
       } else if (v.shortfall_pct_of_minimum != null) {
         detail = `The trade came in ${num(v.shortfall_pct_of_minimum)}% below your minimum.`;
         fix = "get a fresh quote, or lower the minimum you accept";
@@ -89,6 +90,10 @@ export function cardFacts(r: Autopsy): CardFacts {
       detail = `${cause.failing_program_name ?? shortId(cause.failing_program)} returned error ${String(cause.custom_code)}.`;
       fix = `ask the app about error ${String(cause.custom_code)}`;
       break;
+    case "pending":
+      detail = "It isn't final yet.";
+      fix = "wait a few seconds and check again";
+      break;
     case "never_landed":
       detail = "There is no record of it on chain.";
       fix = "resend it with a fresh blockhash";
@@ -101,17 +106,20 @@ export function cardFacts(r: Autopsy): CardFacts {
       fix = "";
   }
 
-  const fundsSafe = r.brief.funds.safe;
+  const fundsSafe = r.brief.funds.safe === true;
   const funds =
     cat === "never_landed"
       ? "Funds safe · no fee was charged"
+      : cat === "pending"
+        ? "Not final yet · check again shortly"
       : cat === "succeeded"
         ? "It went through as intended"
         : fundsSafe
           ? `Funds safe · only the ${feeSol} SOL fee was charged`
           : "Balances changed · see the full report";
 
-  const status = cat === "succeeded" ? "SUCCEEDED" : cat === "never_landed" ? "NEVER LANDED" : "FAILED";
+  const status =
+    cat === "succeeded" ? "SUCCEEDED" : cat === "never_landed" ? "NEVER LANDED" : cat === "pending" ? "PENDING" : "FAILED";
   const headline = HEADLINES[cat] ?? HEADLINES.other;
   const noun = cat === "slippage" ? "swap" : "transaction";
   const tweet =

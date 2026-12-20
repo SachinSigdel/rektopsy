@@ -50,14 +50,38 @@ export type Autopsy = {
   brief: {
     cause?: {
       error_name?: string | null;
+      error_message?: string | null;
       custom_code?: number | null;
       failing_program_name?: string | null;
       failing_program?: string | null;
+      called_by_program_name?: string | null;
+      // How sure the cause is: from the program's own log/IDL or Solana (confirmed), our
+      // local error table (probable), or not identified (unknown). Set by fixes.CONFIDENCE.
+      confidence?: "confirmed" | "probable" | "unknown";
+      resolved_by?: string | null;
+      summary?: string;
+      source?: string | null;
     };
-    fix?: { values?: Record<string, string | number | null>; rule?: string; simulated?: boolean } | null;
-    funds: { safe: boolean; fee_sol?: string };
+    fix?: {
+      action?: string;
+      values?: Record<string, string | number | null>;
+      rule?: string;
+      simulated?: boolean;
+      risk?: string;
+    } | null;
+    // safe is null while a transaction is still pending (not final).
+    funds: { safe: boolean | null; fee_sol?: string; fee_charged?: boolean | null };
   };
 };
+
+// An API error that keeps its HTTP status, so the report can say what kind of problem it was.
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
 
 export async function fetchAutopsy(signature: string, signal?: AbortSignal): Promise<Autopsy> {
   let resp: Response;
@@ -70,10 +94,10 @@ export async function fetchAutopsy(signature: string, signal?: AbortSignal): Pro
     });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
-    throw new Error(`Can't reach the Rektopsy API at ${API_URL}.`);
+    throw new ApiError(`Can't reach the Rektopsy API at ${API_URL}.`, 0);
   }
   const body = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${resp.status}).`);
+  if (!resp.ok) throw new ApiError(typeof body.detail === "string" ? body.detail : `Request failed (${resp.status}).`, resp.status);
   return body as Autopsy;
 }
 

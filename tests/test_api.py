@@ -96,3 +96,26 @@ def test_scam_check(client, monkeypatch):
     assert body["advice"][-1].startswith("If you already signed")
     assert client.post("/scam-check", json={"text": "  "}).status_code == 400
     assert client.post("/scam-check", json={"text": "x" * 5001}).status_code == 400
+
+
+def test_slippage_fix_carries_risk_and_confidence(client):
+    body = client.post("/autopsy", json={"signature": REFERENCE}).json()
+    assert body["brief"]["fix"]["risk"].startswith("a higher slippage limit")
+    assert "worse price" in body["fix"]
+    # Jupiter's error name comes from its published on-chain IDL: the program's own word.
+    assert body["brief"]["cause"]["confidence"] == "confirmed"
+
+
+def test_pending_when_status_known_but_no_tx(client, monkeypatch):
+    monkeypatch.setattr(pipeline, "fetch_transaction", lambda sig, use_cache=True, retries=4: None)
+    monkeypatch.setattr(pipeline, "fetch_signature_status", lambda sig: {"confirmationStatus": "processed", "err": None})
+    body = client.post("/autopsy", json={"signature": REFERENCE}).json()
+    assert body["category"] == "pending"
+    assert "isn't final" in body["funds"]
+
+
+def test_never_landed_when_no_status(client, monkeypatch):
+    monkeypatch.setattr(pipeline, "fetch_transaction", lambda sig, use_cache=True, retries=4: None)
+    monkeypatch.setattr(pipeline, "fetch_signature_status", lambda sig: None)
+    body = client.post("/autopsy", json={"signature": REFERENCE}).json()
+    assert body["category"] == "never_landed"
