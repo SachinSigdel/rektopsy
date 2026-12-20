@@ -62,9 +62,9 @@
 /* ===== hero story: plays on top of the hero as you scroll (components/hero-story.tsx) =====
    The hero is pinned inside .hm-pin; scroll progress through it picks the beat.
    At rest nothing here is visible, so the hero looks exactly as designed. */
-.hm-pin { height: 280vh; position: relative; padding-bottom: 130px; }
+.hm-pin { height: 420vh; position: relative; padding-bottom: 130px; }
 .hm-pin > .hm-hero { position: sticky; top: 72px; }
-@media (max-width: 899px) { .hm-pin { height: 240vh; padding-bottom: 210px; } .hm-pin > .hm-hero { top: 64px; } }
+@media (max-width: 899px) { .hm-pin { height: 360vh; padding-bottom: 210px; } .hm-pin > .hm-hero { top: 64px; } }
 .hs-hint { font-family: var(--hm-mono); font-size: 13px; color: var(--muted); transition: opacity 0.4s; position: relative; z-index: 3; }
 .hs-hint span { display: inline-block; margin-left: 4px; color: var(--fail); animation: hs-nudge 1.4s ease-in-out infinite; }
 .hs-hint.gone { opacity: 0; }
