@@ -50,7 +50,9 @@ export function llmsTxt(): string {
 
 - [Explain a failed transaction](${SITE_URL}/): paste a Solana transaction signature
 - [Scam check](${SITE_URL}/check): check a DM, link or airdropped token name for scam patterns
-- [Docs and API](${SITE_URL}/docs): how the analysis works, the public API and the widget
+- [Docs and API](${SITE_URL}/docs): how the analysis works, the public API (POST /autopsy, POST /scam-check) and the widget
+- [Embeddable widget](${SITE_URL}/widget): add failed-transaction explanations to any app with one script tag; live playground
+- [Blog](${SITE_URL}/blog): plain-English guides to Solana errors, fees and scams
 
 ## Guides
 

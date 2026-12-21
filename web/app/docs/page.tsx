@@ -4,6 +4,9 @@ import { API_URL } from "@/lib/api";
 import CodeBlock from "../components/code-block";
 import { SiteHeader, SiteFooter } from "../components/brand";
 import DocsNav, { type NavGroup } from "./docs-nav";
+import { JsonLd } from "../components/json-ld";
+import { SITE_URL } from "@/lib/site";
+import { ORG, breadcrumb } from "@/lib/structured-data";
 
 export const metadata = {
   title: "Docs: Solana failed-transaction API and widget · Rektopsy",
@@ -217,6 +220,24 @@ cd web && cp .env.example .env.local && pnpm install && pnpm dev`;
 export default function DocsPage() {
   return (
     <div className="flex flex-1 flex-col">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "TechArticle",
+              headline: "Rektopsy API and widget documentation",
+              description: metadata.description,
+              url: `${SITE_URL}/docs`,
+              proficiencyLevel: "Beginner",
+              about: ["Solana failed transactions", "Solana scam detection", "REST API", "Embeddable widget"],
+              author: ORG,
+              publisher: ORG,
+            },
+            breadcrumb("Docs", "/docs"),
+          ],
+        }}
+      />
       <SiteHeader active="docs" />
 
       <div className="mx-auto flex w-full max-w-[1280px] flex-1 gap-12 px-4 sm:px-12">

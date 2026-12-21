@@ -4,6 +4,8 @@ import { API_URL } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
 import { SiteFooter, SiteHeader} from "../components/brand";
 import WidgetPlayground from "./widget-playground";
+import { JsonLd } from "../components/json-ld";
+import { ORG, FREE, breadcrumb } from "@/lib/structured-data";
 
 const DESCRIPTION =
   "Add Rektopsy to your app with one script tag. Try the real widget live, then copy the code.";
@@ -23,6 +25,27 @@ export const metadata: Metadata = {
 export default function WidgetPage() {
   return (
     <div className="flex flex-1 flex-col">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "SoftwareApplication",
+              name: "Rektopsy widget",
+              url: `${SITE_URL}/widget`,
+              description: DESCRIPTION,
+              applicationCategory: "DeveloperApplication",
+              operatingSystem: "Web",
+              isAccessibleForFree: true,
+              offers: FREE,
+              license: "https://opensource.org/licenses/MIT",
+              codeRepository: "https://github.com/SachinSigdel/rektopsy",
+              publisher: ORG,
+            },
+            breadcrumb("Embed", "/widget"),
+          ],
+        }}
+      />
       <SiteHeader active="widget" />
       <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-10 px-4 pt-12 pb-16 sm:px-12">
         <div className="flex flex-col gap-6">
